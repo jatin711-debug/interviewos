@@ -174,7 +174,7 @@ export function ResizableSplitPane({
           <div
             className={`flex h-16 w-1.5 items-center justify-center rounded-full transition-all duration-150 ${
               dragging
-                ? "h-28 w-1.5 bg-accent shadow-[0_0_12px_rgba(201,242,123,0.4)]"
+                ? "h-28 w-1.5 bg-accent shadow-[0_0_12px_rgb(var(--accent)/0.4)]"
                 : "bg-raised group-hover:h-24 group-hover:bg-accent"
             }`}
           >

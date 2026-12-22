@@ -36,6 +36,146 @@
     --info: 156 201 245; /* #9cc9f5 */
     --info-bg: 20 38 58; /* #14263a */
     --info-line: 49 84 122; /* #31547a */
+
+    /* Code: the highlighter in lib/code-highlight.ts. The editor has the same colours in lib/editor-assistance.ts. */
+    --code-text: #e2ece6;
+    --code-invalid: #fb7185;
+    --code-comment: #809a91;
+    --code-number: #c9f27b;
+    --code-tag: #86efac;
+    --code-annotation: #f59e0b;
+    --code-delimiter: #9fb5ac;
+    --code-string: #f2b880;
+    --code-keyword: #7dd3fc;
+    --code-flow: #93c5fd;
+    --code-bracket-1: #ffd700;
+    --code-bracket-2: #da70d6;
+    --code-bracket-3: #179fff;
+    --code-bracket-bad: rgba(255, 18, 18, 0.8);
+    --code-guide: #1d2b31;
+
+    /* Animations: fill, line and text for each state in components/ds-viz. */
+    --viz-default: #1b2a2f;
+    --viz-default-line: #4a6466;
+    --viz-default-text: #dbe7e0;
+    --viz-active: #4a3a12;
+    --viz-active-line: #f2c14e;
+    --viz-active-text: #ffe7a8;
+    --viz-compare: #13314a;
+    --viz-compare-line: #5aa9e6;
+    --viz-compare-text: #cfe8ff;
+    --viz-done: #1d3b26;
+    --viz-done-line: #6fcf7f;
+    --viz-done-text: #d6f5da;
+    --viz-found: #c9f27b;
+    --viz-found-line: #dcffa1;
+    --viz-found-text: #172418;
+    --viz-muted: #121a1d;
+    --viz-muted-line: #2b3a3d;
+    --viz-muted-text: #5d6f6a;
+    --viz-new: #33224d;
+    --viz-new-line: #b18cf2;
+    --viz-new-text: #eadcff;
+    --viz-removed: #4a1e24;
+    --viz-removed-line: #ef6f7c;
+    --viz-removed-text: #ffd3d8;
+    --viz-path: #123b3a;
+    --viz-path-line: #3fd0c4;
+    --viz-path-text: #ccfff9;
+    --viz-default-border: #3a5052;
+    --viz-muted-border: #253235;
+    --viz-edge: #4f6b6b;
+    --viz-edge-muted: #25322f;
+    --viz-edge-text: #b9cbbf;
+    --viz-edge-label: #0f171a;
+    --viz-note: #8da99a;
+  }
+
+  /* Same names, light values. Text colours reach 4.5:1 on every surface here too. The accent is a
+     deep green, because the lime one can't be read on white. */
+  html[data-theme="light"] {
+    color-scheme: light;
+    --canvas: 243 246 243; /* #f3f6f3 */
+    --sunken: 247 249 247; /* #f7f9f7 */
+    --panel: 255 255 255; /* #ffffff */
+    --raised: 234 240 235; /* #eaf0eb */
+    --tint: 238 246 230; /* #eef6e6 */
+    --tint-strong: 220 235 205; /* #dcebcd */
+    --line: 213 222 215; /* #d5ded7 */
+    --line-strong: 169 184 174; /* #a9b8ae */
+    --line-accent: 123 164 74; /* #7ba44a */
+    --ink: 21 33 27; /* #15211b */
+    --body: 51 67 59; /* #33433b */
+    --subtle: 75 92 83; /* #4b5c53 */
+    --faint: 86 103 94; /* #56675e */
+    --accent: 56 101 15; /* #38650f */
+    --accent-hover: 44 80 11; /* #2c500b */
+    --accent-ink: 255 255 255; /* #ffffff */
+    --accent-soft: 52 93 14; /* #345d0e */
+    --success: 23 105 58; /* #17693a */
+    --success-bg: 227 245 233; /* #e3f5e9 */
+    --success-line: 143 204 165; /* #8fcca5 */
+    --warn: 128 80 0; /* #805000 */
+    --warn-bg: 255 245 220; /* #fff5dc */
+    --warn-line: 224 189 109; /* #e0bd6d */
+    --danger: 176 40 59; /* #b0283b */
+    --danger-bg: 253 236 238; /* #fdecee */
+    --danger-line: 233 163 172; /* #e9a3ac */
+    --danger-solid: 192 59 77; /* #c03b4d */
+    --info: 28 94 156; /* #1c5e9c */
+    --info-bg: 232 242 252; /* #e8f2fc */
+    --info-line: 156 195 232; /* #9cc3e8 */
+
+    --code-text: #1f2d26;
+    --code-invalid: #c02440;
+    --code-comment: #526659;
+    --code-number: #2f6d1c;
+    --code-tag: #1f7040;
+    --code-annotation: #8f5200;
+    --code-delimiter: #4d6057;
+    --code-string: #9a4a0a;
+    --code-keyword: #0b62a8;
+    --code-flow: #7a3bb0;
+    --code-bracket-1: #7d5700;
+    --code-bracket-2: #a22e9c;
+    --code-bracket-3: #0a66b5;
+    --code-bracket-bad: #c02440;
+    --code-guide: #dbe3dd;
+
+    --viz-default: #ffffff;
+    --viz-default-line: #8aa096;
+    --viz-default-text: #22302a;
+    --viz-active: #ffe9ad;
+    --viz-active-line: #b97f00;
+    --viz-active-text: #4a3200;
+    --viz-compare: #d9ecfd;
+    --viz-compare-line: #2b7fc4;
+    --viz-compare-text: #0f3d66;
+    --viz-done: #d5f2da;
+    --viz-done-line: #3a9a4e;
+    --viz-done-text: #12431d;
+    --viz-found: #b9e45f;
+    --viz-found-line: #4d7d10;
+    --viz-found-text: #17240c;
+    --viz-muted: #eef1ef;
+    --viz-muted-line: #c9d2cc;
+    --viz-muted-text: #5f6d66;
+    --viz-new: #ebdffb;
+    --viz-new-line: #8a57d6;
+    --viz-new-text: #40207a;
+    --viz-removed: #fcdde1;
+    --viz-removed-line: #cf4153;
+    --viz-removed-text: #701824;
+    --viz-path: #ccf3ee;
+    --viz-path-line: #128a80;
+    --viz-path-text: #07443f;
+    --viz-default-border: #8aa096;
+    --viz-muted-border: #c9d2cc;
+    --viz-edge: #7d948a;
+    --viz-edge-muted: #d3dbd6;
+    --viz-edge-text: #33433b;
+    --viz-edge-label: #ffffff;
+    --viz-note: #4b5c53;
   }
 }
 

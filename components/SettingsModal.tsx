@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CalendarDays, CheckCircle2, Download, Settings, ShieldCheck, Upload, X } from "lucide-react";
+import { CalendarDays, CheckCircle2, Download, Monitor, Moon, Settings, ShieldCheck, Sun, Upload, X } from "lucide-react";
 import {
   downloadBackup, lastBackupAt, protectStorage, readBackupFile, restoreBackup, storageProtection, summarize, takeRestoredNotice,
   type BackupFile, type BackupSummary, type StorageProtection,
 } from "@/lib/backup";
 import { apiFetch } from "@/lib/local-api";
 import { readUserState, type UserState } from "@/lib/storage";
+import { chooseTheme, useThemeChoice, type ThemeChoice } from "@/lib/theme";
 
 const ROLE_PRESETS = [
   "Senior Software Engineer (4+ YoE)",
@@ -21,6 +22,12 @@ const field =
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
 
+const THEMES: Array<{ value: ThemeChoice; label: string; icon: typeof Sun }> = [
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
+  { value: "system", label: "System", icon: Monitor },
+];
+
 const SUMMARY_ROWS: Array<[keyof BackupSummary, string]> = [
   ["lessons", "Lessons completed"],
   ["problems", "Problems solved"],
@@ -29,6 +36,7 @@ const SUMMARY_ROWS: Array<[keyof BackupSummary, string]> = [
 ];
 
 export function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const themeChoice = useThemeChoice();
   const [name, setName] = useState("");
   const [targetRole, setTargetRole] = useState(ROLE_PRESETS[0]);
   const [targetDate, setTargetDate] = useState("");
@@ -161,6 +169,24 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
             <X className="h-4 w-4" />
           </button>
         </div>
+
+        <fieldset className="border-b border-line p-5">
+          <legend className="float-left mb-1.5 text-xs font-medium text-subtle">Appearance</legend>
+          <div className="clear-both grid grid-cols-3 gap-2">
+            {THEMES.map(({ value, label, icon: Icon }) => (
+              <label
+                key={value}
+                className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
+                  themeChoice === value ? "border-line-accent bg-tint-strong text-ink" : "border-line bg-sunken text-subtle hover:text-ink"
+                }`}
+              >
+                <input type="radio" name="theme" value={value} checked={themeChoice === value} onChange={() => chooseTheme(value)} className="sr-only" />
+                <Icon className="h-4 w-4" aria-hidden="true" /> {label}
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-faint">System follows your device’s light or dark setting.</p>
+        </fieldset>
 
         <form onSubmit={saveProfile} className="space-y-4 p-5">
           <div>

@@ -119,11 +119,11 @@ export default function PlaygroundPage() {
           <div className="flex items-center gap-2">
             <button onClick={() => loadExample(info.examples[0].code)} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3 py-2 text-sm text-body hover:bg-raised"><RotateCcw className="h-3.5 w-3.5"/> Reset</button>
             {running
-              ? <button key="stop" onClick={() => abortRef.current?.abort()} className="inline-flex items-center gap-2 rounded-lg bg-danger-solid px-4 py-2 text-sm font-semibold text-ink hover:opacity-90"><Square className="h-3.5 w-3.5 fill-current"/> Stop</button>
+              ? <button key="stop" onClick={() => abortRef.current?.abort()} className="inline-flex items-center gap-2 rounded-lg bg-danger-solid px-4 py-2 text-sm font-semibold text-white hover:opacity-90"><Square className="h-3.5 w-3.5 fill-current"/> Stop</button>
               : <button key="run" onClick={run} disabled={!ready} className={`${primaryButton} !py-2`}>{pythonLoading ? <><LoaderCircle className="h-4 w-4 animate-spin"/> Loading Python</> : <><Play className="h-4 w-4 fill-current"/> Run</>}</button>}
           </div>
         </div>
-        <div className="h-[480px] sm:h-[570px]"><MonacoEditor eager key={language} height="100%" language={info.monaco} theme="vs-dark" value={code} onChange={value => updateCode(value || "")} options={{ ...EDITOR_OPTIONS, insertSpaces: language !== "go", detectIndentation: false }}/></div>
+        <div className="h-[480px] sm:h-[570px]"><MonacoEditor eager key={language} height="100%" language={info.monaco} value={code} onChange={value => updateCode(value || "")} options={{ ...EDITOR_OPTIONS, insertSpaces: language !== "go", detectIndentation: false }}/></div>
         <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3"><span className="mr-1 text-xs text-faint">Examples</span>{info.examples.map(example => <button key={example.name} disabled={running} onClick={() => loadExample(example.code)} className="rounded-md border border-line-strong px-2.5 py-1.5 text-xs text-body hover:border-line-accent hover:text-ink disabled:opacity-50">{example.name}</button>)}</div>
       </section>
 

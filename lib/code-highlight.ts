@@ -1,4 +1,4 @@
-// A small static highlighter that reproduces Monaco's "vs-dark" colours for Python and Go,
+// A small static highlighter that reproduces the editor's colours for Python and Go,
 // plus simpler grammars for Rust and SQL.
 // It ports Monaco's own Monarch grammars (monaco-editor/esm/vs/basic-languages/{python,go}) and its
 // default bracket-pair colouring, so read-only code can look like the editor without loading it.
@@ -109,10 +109,11 @@ const SQL: Record<string, Rule[]> = {
 
 const GRAMMARS: Record<HighlightLanguage, Record<string, Rule[]>> = { python: PYTHON, go: GO, rust: RUST, sql: SQL, text: { root: [rule(/[^{}()\[\]]+/, "")] } };
 
-// Matches interviewos-dark Monaco theme rules: longest dot-separated prefix picks the colour.
+// Colours come from app/globals.css and match the Monaco themes in lib/editor-assistance.ts: the
+// longest dot-separated prefix of a token picks the colour.
 const THEME: Record<string, string> = {
-  "": "#e2ece6", invalid: "#fb7185", comment: "#809a91", number: "#c9f27b", "number.hex": "#86efac", annotation: "#f59e0b",
-  delimiter: "#9fb5ac", tag: "#86efac", string: "#f2b880", keyword: "#7dd3fc", "keyword.flow": "#93c5fd",
+  "": "var(--code-text)", invalid: "var(--code-invalid)", comment: "var(--code-comment)", number: "var(--code-number)", "number.hex": "var(--code-tag)", annotation: "var(--code-annotation)",
+  delimiter: "var(--code-delimiter)", tag: "var(--code-tag)", string: "var(--code-string)", keyword: "var(--code-keyword)", "keyword.flow": "var(--code-flow)",
 };
 function themeColor(token: string): string {
   for (let parts = token.split("."); parts.length; parts.pop()) {
@@ -124,8 +125,8 @@ function themeColor(token: string): string {
 
 // Bracket-pair colouring (on by default in Monaco): colour cycles with nesting depth, shared by
 // all bracket kinds, and brackets inside strings and comments are ignored.
-const BRACKET_COLORS = ["#ffd700", "#da70d6", "#179fff"];
-const UNEXPECTED_BRACKET = "rgba(255, 18, 18, 0.8)";
+const BRACKET_COLORS = ["var(--code-bracket-1)", "var(--code-bracket-2)", "var(--code-bracket-3)"];
+const UNEXPECTED_BRACKET = "var(--code-bracket-bad)";
 const OPENERS: Record<string, string> = { "(": ")", "[": "]", "{": "}" };
 const CLOSERS = new Set([")", "]", "}"]);
 const noBrackets = (token: string) => /(^|\.)(comment|string|regex|regexp)(\.|$)/.test(token);

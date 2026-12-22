@@ -276,7 +276,7 @@ export function MockInterview({
                     setSession(null);
                     setConfirmAbandon(false);
                   }}
-                  className="rounded-lg bg-danger-solid px-3 py-2 text-xs font-semibold text-ink hover:bg-danger-solid"
+                  className="rounded-lg bg-danger-solid px-3 py-2 text-xs font-semibold text-white hover:bg-danger-solid"
                 >
                   Confirm abandon
                 </button>
@@ -505,7 +505,7 @@ export function MockInterview({
                     <span className="flex items-center gap-2">
                       <button
                         onClick={() => setSession(null)}
-                        className="rounded-lg bg-danger-solid px-3 py-1.5 text-xs font-semibold text-ink hover:bg-danger-solid"
+                        className="rounded-lg bg-danger-solid px-3 py-1.5 text-xs font-semibold text-white hover:bg-danger-solid"
                       >
                         Yes, discard
                       </button>

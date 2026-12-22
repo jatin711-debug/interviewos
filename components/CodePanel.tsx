@@ -58,7 +58,7 @@ export function CodePanel({ title, code, language = "python", onLanguage, hasGo 
         {onLanguage && hasGo && <div className="flex rounded-lg bg-panel p-1" role="group" aria-label="Code language">{(["python", "go"] as const).map(item => <button key={item} aria-pressed={language === item} onClick={() => onLanguage(item)} className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${language === item ? "bg-tint-strong text-accent-soft" : "text-subtle hover:text-ink"}`}>{LANGUAGE_LABEL[item]}</button>)}</div>}
         <button onClick={copy} title="Copy code" aria-label="Copy code" className="flex h-8 w-8 items-center justify-center rounded-lg text-subtle transition hover:bg-raised hover:text-ink">{copied ? <Check className="h-4 w-4 text-accent" /> : <Copy className="h-4 w-4" />}</button>
         {canRun && !needsThreads && (running
-          ? <button key="stop" onClick={() => abortRef.current?.abort()} className="inline-flex items-center gap-1.5 rounded-lg bg-danger-solid px-3 py-2 text-xs font-semibold text-ink"><Square className="h-3.5 w-3.5 fill-current" /> Stop</button>
+          ? <button key="stop" onClick={() => abortRef.current?.abort()} className="inline-flex items-center gap-1.5 rounded-lg bg-danger-solid px-3 py-2 text-xs font-semibold text-white"><Square className="h-3.5 w-3.5 fill-current" /> Stop</button>
           : <button key="run" onClick={run} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-accent-ink hover:bg-accent-hover"><Play className="h-3.5 w-3.5 fill-current" /> Run</button>)}
       </div>
     </div>

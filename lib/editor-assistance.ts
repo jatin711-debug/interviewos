@@ -12,13 +12,13 @@ const snippets = [
   { label: "try", detail: "Try / except", insertText: "try:\n\t${1:pass}\nexcept ${2:Exception} as ${3:error}:\n\t${0:pass}" },
 ];
 
-export const INTERVIEWOS_MONACO_THEME = "interviewos-dark";
+export const MONACO_THEMES = { dark: "interviewos-dark", light: "interviewos-light" } as const;
 
 /** Register once per Monaco instance, even when several editors are mounted. */
 export function configureEditorAssistance(monaco: Monaco) {
   if (configured.has(monaco)) return;
   configured.add(monaco);
-  monaco.editor.defineTheme(INTERVIEWOS_MONACO_THEME, {
+  monaco.editor.defineTheme(MONACO_THEMES.dark, {
     base: "vs-dark",
     inherit: true,
     rules: [
@@ -59,6 +59,56 @@ export function configureEditorAssistance(monaco: Monaco) {
       "scrollbarSlider.background": "#2b3c4180",
       "scrollbarSlider.hoverBackground": "#3d555baa",
       "scrollbarSlider.activeBackground": "#4d6a63cc",
+    },
+  });
+  monaco.editor.defineTheme(MONACO_THEMES.light, {
+    base: "vs",
+    inherit: true,
+    rules: [
+      { token: "", foreground: "1f2d26", background: "f7f9f7" },
+      { token: "comment", foreground: "526659", fontStyle: "italic" },
+      { token: "keyword", foreground: "0b62a8" },
+      { token: "keyword.flow", foreground: "7a3bb0" },
+      { token: "string", foreground: "9a4a0a" },
+      { token: "string.escape", foreground: "8a5a00" },
+      { token: "number", foreground: "2f6d1c" },
+      { token: "number.hex", foreground: "1f7040" },
+      { token: "type", foreground: "0f6b5c" },
+      { token: "tag", foreground: "1f7040" },
+      { token: "annotation", foreground: "8f5200" },
+      { token: "delimiter", foreground: "4d6057" },
+      { token: "invalid", foreground: "c02440" },
+    ],
+    colors: {
+      "editor.background": "#f7f9f7",
+      "editor.foreground": "#1f2d26",
+      "editorCursor.foreground": "#38650f",
+      "editor.lineHighlightBackground": "#eef3ee",
+      "editor.lineHighlightBorder": "#e0e8e1",
+      "editor.selectionBackground": "#cfe5bb",
+      "editor.inactiveSelectionBackground": "#e0ecd5",
+      "editorLineNumber.foreground": "#7d8f85",
+      "editorLineNumber.activeForeground": "#38650f",
+      "editorIndentGuide.background1": "#dbe3dd",
+      "editorIndentGuide.activeBackground1": "#a9b8ae",
+      "editorBracketHighlight.foreground1": "#7d5700",
+      "editorBracketHighlight.foreground2": "#a22e9c",
+      "editorBracketHighlight.foreground3": "#0a66b5",
+      "editorBracketHighlight.unexpectedBracket.foreground": "#c02440",
+      "editorWidget.background": "#ffffff",
+      "editorWidget.border": "#d5ded7",
+      "editorSuggestWidget.background": "#ffffff",
+      "editorSuggestWidget.border": "#d5ded7",
+      "editorSuggestWidget.selectedBackground": "#dcebcd",
+      "editorSuggestWidget.selectedForeground": "#15211b",
+      "editorSuggestWidget.highlightForeground": "#38650f",
+      "editorSuggestWidget.focusHighlightForeground": "#38650f",
+      "editorHoverWidget.background": "#ffffff",
+      "editorHoverWidget.border": "#d5ded7",
+      "editorGutter.background": "#f7f9f7",
+      "scrollbarSlider.background": "#a9b8ae80",
+      "scrollbarSlider.hoverBackground": "#8aa096aa",
+      "scrollbarSlider.activeBackground": "#6b7a72cc",
     },
   });
   monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({ noSyntaxValidation: false, noSemanticValidation: false });

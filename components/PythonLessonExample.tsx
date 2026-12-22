@@ -49,7 +49,7 @@ export function PythonLessonExample({ lesson, heading = "See it in action", subt
       <div className="flex items-center gap-2">
         <button onClick={copy} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3 py-2 text-xs font-medium text-body hover:bg-raised">{copied ? <Check className="h-3.5 w-3.5 text-accent"/> : <Copy className="h-3.5 w-3.5"/>}{copied ? "Copied" : "Copy"}</button>
         {runnable && (running
-          ? <button key="stop" onClick={stop} className="inline-flex items-center gap-1.5 rounded-lg bg-danger-solid px-3 py-2 text-xs font-semibold text-ink"><Square className="h-3.5 w-3.5 fill-current"/>Stop</button>
+          ? <button key="stop" onClick={stop} className="inline-flex items-center gap-1.5 rounded-lg bg-danger-solid px-3 py-2 text-xs font-semibold text-white"><Square className="h-3.5 w-3.5 fill-current"/>Stop</button>
           : <button key="run" onClick={run} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-accent-ink hover:bg-accent-hover"><Play className="h-3.5 w-3.5 fill-current"/>Run</button>)}
       </div>
     </div>

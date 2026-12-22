@@ -16,11 +16,13 @@ import {
   Network,
   Search,
   Settings,
+  SunMoon,
   Timer,
   X,
 } from "lucide-react";
 import { DSA_PROBLEM_SUMMARIES } from "@/data/dsa/index-meta";
 import { LEARNING_STAGES } from "@/data/dsa-curriculum";
+import { chooseTheme, useTheme } from "@/lib/theme";
 
 type CommandItem = {
   id: string;
@@ -44,6 +46,7 @@ export function CommandPalette({
   onOpenSettings: () => void;
 }) {
   const router = useRouter();
+  const theme = useTheme();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -62,6 +65,7 @@ export function CommandPalette({
       { id: "act-mock", label: "Start a mock interview", subtitle: "35-min timed coding screen with category hidden", group: "Quick Actions", href: "/dsa?view=mock", badge: "35m" },
       { id: "act-review", label: "Open the review queue", subtitle: "Re-solve due DSA problems from scratch", group: "Quick Actions", href: "/dsa?view=review" },
       { id: "act-settings", label: "Settings and backup", subtitle: "Edit your role and interview date, or back up and restore your data", group: "Quick Actions", action: () => { onClose(); onOpenSettings(); } },
+      { id: "act-theme", label: theme === "light" ? "Switch to dark mode" : "Switch to light mode", subtitle: "Settings also has an option that follows your device", group: "Quick Actions", action: () => { chooseTheme(theme === "light" ? "dark" : "light"); onClose(); } },
       { id: "nav-home", label: "Overview", subtitle: "Progress, heatmap, weak patterns & roadmap", group: "Workspace", href: "/" },
       { id: "nav-dsa", label: "DSA practice", subtitle: `${DSA_PROBLEM_SUMMARIES.length} coding problems with browser Python`, group: "Workspace", href: "/dsa" },
       { id: "nav-ds-course", label: "Data structures & algorithms", subtitle: "Interactive visualizers and guided lessons", group: "Workspace", href: "/ds-course" },
@@ -88,12 +92,12 @@ export function CommandPalette({
         badge: p.difficulty,
       })),
     ],
-    [onClose, onOpenSettings],
+    [onClose, onOpenSettings, theme],
   );
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return baseItems.slice(0, 14);
+    if (!q) return baseItems.slice(0, 15);
     return baseItems
       .filter((item) => `${item.label} ${item.subtitle} ${item.group}`.toLowerCase().includes(q))
       .slice(0, 24);
@@ -141,6 +145,7 @@ export function CommandPalette({
     if (item.id === "act-patterns") return Brain;
     if (item.id === "act-mock") return Timer;
     if (item.id === "act-settings") return Settings;
+    if (item.id === "act-theme") return SunMoon;
     if (item.id === "nav-home") return LayoutGrid;
     if (item.id === "nav-playground") return Braces;
     if (item.id === "nav-hld") return Network;

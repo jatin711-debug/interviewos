@@ -324,9 +324,9 @@ export function Dashboard({ catalog }: { catalog: DashboardCatalog }) {
                     title={`${day.label}${isToday ? " (Today)" : ""}${day.active ? " · practiced" : ""}`}
                     className={`aspect-square rounded-[4px] border transition ${
                       day.active
-                        ? "border-line-accent bg-accent shadow-[0_0_8px_rgba(201,242,123,0.22)]"
+                        ? "border-line-accent bg-accent shadow-[0_0_8px_rgb(var(--accent)/0.22)]"
                         : "border-line bg-sunken hover:border-line-strong"
-                    } ${isToday ? "ring-1 ring-accent/70 ring-offset-1 ring-offset-[#141e23]" : ""}`}
+                    } ${isToday ? "ring-1 ring-accent/70 ring-offset-1 ring-offset-panel" : ""}`}
                   />
                 );
               })}

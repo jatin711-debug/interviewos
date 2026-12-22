@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Sidebar } from "@/components/Sidebar";
+import { THEME_SCRIPT } from "@/lib/theme-script";
 import { UI_PREFS_SCRIPT } from "@/lib/ui-prefs";
 
 const inter = Inter({
@@ -28,10 +29,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // The inline script may add data-* layout attributes to <html> before hydration.
-    <html lang="en" className={`dark ${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+    // The inline script may change data-* layout and theme attributes on <html> before hydration.
+    <html lang="en" data-theme="dark" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: UI_PREFS_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + ";" + UI_PREFS_SCRIPT }} />
       </head>
       <body className="min-h-screen bg-sunken font-sans text-ink antialiased flex flex-col md:block">
         <Sidebar />

@@ -567,7 +567,7 @@ export default function InterviewPrepPage() {
                         <div className="flex items-center gap-1">
                           <button
                             onClick={() => handleDeleteStory(story.id)}
-                            className="rounded-lg bg-danger-solid px-2 py-1 text-xs font-semibold text-ink hover:bg-danger-solid"
+                            className="rounded-lg bg-danger-solid px-2 py-1 text-xs font-semibold text-white hover:bg-danger-solid"
                           >
                             Delete
                           </button>

@@ -28,6 +28,7 @@ import { readCollapsed, writeCollapsed } from "@/lib/ui-prefs";
 import { apiFetch } from "@/lib/local-api";
 import { CommandPalette } from "@/components/CommandPalette";
 import { SettingsModal } from "@/components/SettingsModal";
+import { watchTheme } from "@/lib/theme";
 import { backupIsDue, protectStorageQuietly, restoredNoticeWaiting } from "@/lib/backup";
 
 const groups = [
@@ -104,6 +105,8 @@ export function Sidebar() {
   useEffect(() => {
     refreshProfile();
   }, [pathname]);
+
+  useEffect(watchTheme, []);
 
   // A restore reloads the page; show its result where it was started.
   useEffect(() => {

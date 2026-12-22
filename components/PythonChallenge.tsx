@@ -190,7 +190,6 @@ export function PythonChallenge({ lessonId, challenge, passedCode, passedAt, onP
       <MonacoEditor
         height="100%"
         language={language}
-        theme="vs-dark"
         value={code}
         onChange={value => edit(value ?? "")}
         onMount={(editor, monaco) => { editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current()); }}

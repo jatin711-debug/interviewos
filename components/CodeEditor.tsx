@@ -494,7 +494,7 @@ export function CodeEditor({
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               <span>{consoleTab === "custom" ? "Run Scratch" : "Run"}</span>
-              <kbd className="hidden rounded bg-tint/15 px-1 py-0.5 font-mono text-xs font-bold text-accent-ink/80 sm:inline">
+              <kbd className="hidden rounded bg-tint/15 px-1 py-0.5 font-mono text-xs font-bold text-accent-ink sm:inline">
                 ⌘↵
               </kbd>
             </button>

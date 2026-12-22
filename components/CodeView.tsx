@@ -30,7 +30,7 @@ function indentGuides(lines: string[]): number[] {
 }
 
 /**
- * Read-only code that looks like the Monaco editor (vs-dark colours, bracket colours, line numbers,
+ * Read-only code that looks like the Monaco editor (theme colours, bracket colours, line numbers,
  * indent guides) but is plain HTML, so it costs nothing to show. Give the parent a height.
  */
 export function CodeView({ code, language, label = "Code" }: { code: string; language: HighlightLanguage; label?: string }) {
@@ -46,7 +46,7 @@ export function CodeView({ code, language, label = "Code" }: { code: string; lan
       </div>
       <div className="relative pr-8">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          {guides.map((level, index) => level > 0 && <div key={index} className="absolute left-0 h-[21px] bg-[linear-gradient(to_right,#1d2b31_1px,transparent_1px)] bg-[length:4ch_100%] bg-repeat-x" style={{ top: index * 21, width: `${level * TAB_SIZE}ch` }} />)}
+          {guides.map((level, index) => level > 0 && <div key={index} className="absolute left-0 h-[21px] bg-[linear-gradient(to_right,var(--code-guide)_1px,transparent_1px)] bg-[length:4ch_100%] bg-repeat-x" style={{ top: index * 21, width: `${level * TAB_SIZE}ch` }} />)}
         </div>
         <pre className="relative m-0 text-ink [font:inherit] selection:bg-tint-strong"><code className="[font:inherit]">{tokens.map((line, index) => <Fragment key={index}>
           {line.map((token, part) => <span key={part} style={{ color: token.color }}>{token.text}</span>)}

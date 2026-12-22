@@ -15,18 +15,19 @@ const FIT_MIN_SCALE = 0.65;
 // Everything respects prefers-reduced-motion (see app/globals.css and useReducedMotion).
 
 // ---------------------------------------------------------------- colours
+// The values for both themes are in app/globals.css.
 const TONE: Record<Tone, { cell: string; fill: string; stroke: string; text: string; label: string }> = {
-  default: { cell: "border-[#3a5052] bg-[#1b2a2f] text-[#dbe7e0]", fill: "#1b2a2f", stroke: "#4a6466", text: "#dbe7e0", label: "Not looked at yet" },
-  active: { cell: "border-[#f2c14e] bg-[#4a3a12] text-[#ffe7a8]", fill: "#4a3a12", stroke: "#f2c14e", text: "#ffe7a8", label: "Working on it now" },
-  compare: { cell: "border-[#5aa9e6] bg-[#13314a] text-[#cfe8ff]", fill: "#13314a", stroke: "#5aa9e6", text: "#cfe8ff", label: "Being compared / waiting" },
-  done: { cell: "border-[#6fcf7f] bg-[#1d3b26] text-[#d6f5da]", fill: "#1d3b26", stroke: "#6fcf7f", text: "#d6f5da", label: "Finished / in place" },
-  found: { cell: "border-[#dcffa1] bg-[#c9f27b] text-[#172418]", fill: "#c9f27b", stroke: "#dcffa1", text: "#172418", label: "The answer" },
-  muted: { cell: "border-[#253235] bg-[#121a1d] text-[#5d6f6a]", fill: "#121a1d", stroke: "#2b3a3d", text: "#5d6f6a", label: "Ruled out / ignored" },
-  new: { cell: "border-[#b18cf2] bg-[#33224d] text-[#eadcff]", fill: "#33224d", stroke: "#b18cf2", text: "#eadcff", label: "Just added / changed" },
-  removed: { cell: "border-[#ef6f7c] bg-[#4a1e24] text-[#ffd3d8]", fill: "#4a1e24", stroke: "#ef6f7c", text: "#ffd3d8", label: "Removed / rejected" },
-  path: { cell: "border-[#3fd0c4] bg-[#123b3a] text-[#ccfff9]", fill: "#123b3a", stroke: "#3fd0c4", text: "#ccfff9", label: "On the path / chosen" },
+  default: { cell: "border-[color:var(--viz-default-border)] bg-[color:var(--viz-default)] text-[color:var(--viz-default-text)]", fill: "var(--viz-default)", stroke: "var(--viz-default-line)", text: "var(--viz-default-text)", label: "Not looked at yet" },
+  active: { cell: "border-[color:var(--viz-active-line)] bg-[color:var(--viz-active)] text-[color:var(--viz-active-text)]", fill: "var(--viz-active)", stroke: "var(--viz-active-line)", text: "var(--viz-active-text)", label: "Working on it now" },
+  compare: { cell: "border-[color:var(--viz-compare-line)] bg-[color:var(--viz-compare)] text-[color:var(--viz-compare-text)]", fill: "var(--viz-compare)", stroke: "var(--viz-compare-line)", text: "var(--viz-compare-text)", label: "Being compared / waiting" },
+  done: { cell: "border-[color:var(--viz-done-line)] bg-[color:var(--viz-done)] text-[color:var(--viz-done-text)]", fill: "var(--viz-done)", stroke: "var(--viz-done-line)", text: "var(--viz-done-text)", label: "Finished / in place" },
+  found: { cell: "border-[color:var(--viz-found-line)] bg-[color:var(--viz-found)] text-[color:var(--viz-found-text)]", fill: "var(--viz-found)", stroke: "var(--viz-found-line)", text: "var(--viz-found-text)", label: "The answer" },
+  muted: { cell: "border-[color:var(--viz-muted-border)] bg-[color:var(--viz-muted)] text-[color:var(--viz-muted-text)]", fill: "var(--viz-muted)", stroke: "var(--viz-muted-line)", text: "var(--viz-muted-text)", label: "Ruled out / ignored" },
+  new: { cell: "border-[color:var(--viz-new-line)] bg-[color:var(--viz-new)] text-[color:var(--viz-new-text)]", fill: "var(--viz-new)", stroke: "var(--viz-new-line)", text: "var(--viz-new-text)", label: "Just added / changed" },
+  removed: { cell: "border-[color:var(--viz-removed-line)] bg-[color:var(--viz-removed)] text-[color:var(--viz-removed-text)]", fill: "var(--viz-removed)", stroke: "var(--viz-removed-line)", text: "var(--viz-removed-text)", label: "Removed / rejected" },
+  path: { cell: "border-[color:var(--viz-path-line)] bg-[color:var(--viz-path)] text-[color:var(--viz-path-text)]", fill: "var(--viz-path)", stroke: "var(--viz-path-line)", text: "var(--viz-path-text)", label: "On the path / chosen" },
 };
-const EDGE: Record<Tone, string> = { ...Object.fromEntries(Object.entries(TONE).map(([key, value]) => [key, value.stroke])) as Record<Tone, string>, default: "#4f6b6b", muted: "#25322f" };
+const EDGE: Record<Tone, string> = { ...Object.fromEntries(Object.entries(TONE).map(([key, value]) => [key, value.stroke])) as Record<Tone, string>, default: "var(--viz-edge)", muted: "var(--viz-edge-muted)" };
 const tone = (value?: Tone) => TONE[value ?? "default"];
 const label = "mb-2 text-xs font-semibold uppercase tracking-wide text-subtle";
 /** Tones that deserve a little "pop" when a cell takes them on. */
@@ -97,7 +98,7 @@ function ArrayView({ panel }: { panel: ArrayPanel }) {
       {bars && <div className="relative" style={{ height: 120, width: items.length * W }}>{sorted.map(({ item, i, key }) => <div key={key} className="dsviz-move absolute bottom-0 flex justify-center" style={{ left: i * W, width: W }}><div className={`w-8 rounded-t border transition-all duration-300 ${tone(tones[i]).cell}`} style={{ height: typeof item === "number" ? 8 + (Math.abs(item) / max) * 108 : 8 }} /></div>)}</div>}
       <div className="relative h-11" style={{ width: items.length * W }}>{sorted.map(({ item, i, key }) => <div key={key} className={`${keyed ? "dsviz-move" : ""} absolute top-0 px-[2px]`} style={{ left: i * W, width: W, zIndex: LOUD.has(tones[i]) ? 2 : 1 }}><div className={`flex h-11 items-center justify-center rounded-md border-2 font-mono text-sm font-semibold ${colourTransition} ${tone(tones[i]).cell}`}><Pop value={item} tone={tones[i]}>{item === null ? "" : String(item)}</Pop></div></div>)}</div>
       {indices && <div className="flex">{items.map((_, i) => <div key={i} className="pt-1 text-center font-mono text-xs text-faint" style={{ width: W }}>{i}</div>)}</div>}
-      {markers.length > 0 && <div className="relative h-8" style={{ width: items.length * W }}>{markers.filter(marker => marker.at >= 0 && marker.at < items.length).map(marker => { const stack = markers.filter((other, j) => other.at === marker.at && j < markers.indexOf(marker)).length; return <div key={marker.label} className="dsviz-move absolute flex flex-col items-center" style={{ left: marker.at * W, width: W, top: stack * 13 }}>{stack === 0 && <span className="text-xs leading-none" style={{ color: marker.tone ? tone(marker.tone).stroke : "#c9f27b" }}>▲</span>}<span className="whitespace-nowrap font-mono text-xs font-semibold leading-[13px]" style={{ color: marker.tone ? tone(marker.tone).stroke : "#c9f27b" }}>{marker.label}</span></div>; })}</div>}
+      {markers.length > 0 && <div className="relative h-8" style={{ width: items.length * W }}>{markers.filter(marker => marker.at >= 0 && marker.at < items.length).map(marker => { const stack = markers.filter((other, j) => other.at === marker.at && j < markers.indexOf(marker)).length; return <div key={marker.label} className="dsviz-move absolute flex flex-col items-center" style={{ left: marker.at * W, width: W, top: stack * 13 }}>{stack === 0 && <span className="text-xs leading-none" style={{ color: marker.tone ? tone(marker.tone).stroke : "rgb(var(--accent))" }}>▲</span>}<span className="whitespace-nowrap font-mono text-xs font-semibold leading-[13px]" style={{ color: marker.tone ? tone(marker.tone).stroke : "rgb(var(--accent))" }}>{marker.label}</span></div>; })}</div>}
       {markers.some(marker => marker.at >= items.length || marker.at < 0) && <p className="mt-1 font-mono text-xs text-subtle">{markers.filter(marker => marker.at >= items.length || marker.at < 0).map(marker => `${marker.label} = ${marker.at} (outside)`).join(" · ")}</p>}
     </div>
   </div>;
@@ -130,7 +131,7 @@ function LinkedView({ panel }: { panel: LinkedPanel }) {
       <div className={`flex h-11 w-full items-center justify-center rounded-md border-2 px-1 font-mono text-sm font-semibold ${colourTransition} ${tone(n.tone).cell}`}><Pop value={n.label} tone={n.tone}>{n.label}</Pop></div>
       {n.sub && <span className="mt-0.5 font-mono text-xs text-subtle">{n.sub}</span>}
     </div>)}
-    {markers.filter(m => m.at >= 0 && m.at < nodes.length).map(marker => { const above = markers.filter(other => other.at === marker.at && markers.indexOf(other) < markers.indexOf(marker)).length; return <span key={marker.label} className="dsviz-move absolute whitespace-nowrap text-center font-mono text-xs font-semibold" style={{ left: marker.at * slot, width: node, top: 48 + (nodes[marker.at]?.sub ? 14 : 0) + above * 13, color: marker.tone ? tone(marker.tone).stroke : "#c9f27b" }}>▲ {marker.label}</span>; })}
+    {markers.filter(m => m.at >= 0 && m.at < nodes.length).map(marker => { const above = markers.filter(other => other.at === marker.at && markers.indexOf(other) < markers.indexOf(marker)).length; return <span key={marker.label} className="dsviz-move absolute whitespace-nowrap text-center font-mono text-xs font-semibold" style={{ left: marker.at * slot, width: node, top: 48 + (nodes[marker.at]?.sub ? 14 : 0) + above * 13, color: marker.tone ? tone(marker.tone).stroke : "rgb(var(--accent))" }}>▲ {marker.label}</span>; })}
   </div></div>;
 }
 
@@ -194,12 +195,12 @@ function TreeView({ panel }: { panel: TreePanel }) {
   // Draw in a stable order (by id) so React keeps each node's elements while it moves.
   const nodes = [...placed].sort((a, b) => a.id.localeCompare(b.id));
   return <div className="overflow-x-auto"><svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-label="tree diagram" className="block h-auto max-w-full" style={{ minWidth: Math.round(width * FIT_MIN_SCALE) }}>
-    {nodes.filter(p => p.parent && pos[p.parent]).map(p => { const a = pos[p.parent!], b = pos[p.id]; const on = p.node.tone === "path" || p.node.tone === "found"; return <g key={`edge-${p.id}`}><line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={on ? TONE.path.stroke : "#4f6b6b"} strokeWidth={on ? 2.5 : 1.5} style={{ transition: "stroke .3s" }} />{p.node.edgeLabel && <text x={(a.x + b.x) / 2 + (b.x >= a.x ? 6 : -6)} y={(a.y + b.y) / 2} fill="#c9f27b" fontSize="11" fontFamily="monospace" textAnchor={b.x >= a.x ? "start" : "end"}>{p.node.edgeLabel}</text>}</g>; })}
+    {nodes.filter(p => p.parent && pos[p.parent]).map(p => { const a = pos[p.parent!], b = pos[p.id]; const on = p.node.tone === "path" || p.node.tone === "found"; return <g key={`edge-${p.id}`}><line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={on ? TONE.path.stroke : "var(--viz-edge)"} strokeWidth={on ? 2.5 : 1.5} style={{ transition: "stroke .3s" }} />{p.node.edgeLabel && <text x={(a.x + b.x) / 2 + (b.x >= a.x ? 6 : -6)} y={(a.y + b.y) / 2} fill="rgb(var(--accent))" fontSize="11" fontFamily="monospace" textAnchor={b.x >= a.x ? "start" : "end"}>{p.node.edgeLabel}</text>}</g>; })}
     {nodes.map(p => { const t = tone(p.node.tone); const { x, y } = pos[p.id]; return <g key={p.id} className="dsviz-fade">
       {(p.node.tone === "active" || p.node.tone === "found") && <circle key={`ring-${p.node.tone}`} cx={x} cy={y} r={R} fill="none" stroke={t.stroke} strokeWidth={2}><animate attributeName="r" from={R} to={R + 10} dur="1.2s" repeatCount="indefinite" /><animate attributeName="opacity" from="0.8" to="0" dur="1.2s" repeatCount="indefinite" /></circle>}
       <circle cx={x} cy={y} r={R} fill={t.fill} stroke={t.stroke} strokeWidth={2} style={{ transition: "fill .3s, stroke .3s" }} />
       <text x={x} y={y + 4} textAnchor="middle" fill={t.text} fontSize={p.node.label.length > 3 ? 10 : 13} fontWeight={600} fontFamily="monospace">{p.node.label}</text>
-      {p.node.sub && <text x={x} y={y + R + 12} textAnchor="middle" fill="#8da99a" fontSize="10" fontFamily="monospace">{p.node.sub}</text>}
+      {p.node.sub && <text x={x} y={y + R + 12} textAnchor="middle" fill="var(--viz-note)" fontSize="10" fontFamily="monospace">{p.node.sub}</text>}
     </g>; })}
   </svg></div>;
 }
@@ -224,13 +225,13 @@ function GraphView({ panel }: { panel: GraphPanel }) {
       const t = edge.tone ?? "default", strong = t !== "default" && t !== "muted";
       // Edges being examined right now get marching dashes; settled edges stay solid.
       const flowing = t === "compare" || t === "active" || t === "new";
-      return <g key={`${edge.from}->${edge.to}`}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={EDGE[t]} strokeWidth={strong ? 3 : 1.6} markerEnd={panel.directed ? `url(#arrow-${t})` : undefined} className={flowing ? "dsviz-flow" : ""} style={{ transition: "stroke .3s, stroke-width .3s" }} />{edge.label && <g><rect x={(x1 + x2) / 2 - 3 - edge.label.length * 3.4 - uy * 9} y={(y1 + y2) / 2 - 8 + ux * 9} width={edge.label.length * 6.8 + 6} height={15} rx={3} fill="#0f171a" /><text x={(x1 + x2) / 2 - uy * 9} y={(y1 + y2) / 2 + 3 + ux * 9} textAnchor="middle" fill={strong ? EDGE[t] : "#b9cbbf"} fontSize="11" fontFamily="monospace" fontWeight={600}>{edge.label}</text></g>}</g>;
+      return <g key={`${edge.from}->${edge.to}`}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={EDGE[t]} strokeWidth={strong ? 3 : 1.6} markerEnd={panel.directed ? `url(#arrow-${t})` : undefined} className={flowing ? "dsviz-flow" : ""} style={{ transition: "stroke .3s, stroke-width .3s" }} />{edge.label && <g><rect x={(x1 + x2) / 2 - 3 - edge.label.length * 3.4 - uy * 9} y={(y1 + y2) / 2 - 8 + ux * 9} width={edge.label.length * 6.8 + 6} height={15} rx={3} fill="var(--viz-edge-label)" /><text x={(x1 + x2) / 2 - uy * 9} y={(y1 + y2) / 2 + 3 + ux * 9} textAnchor="middle" fill={strong ? EDGE[t] : "var(--viz-edge-text)"} fontSize="11" fontFamily="monospace" fontWeight={600}>{edge.label}</text></g>}</g>;
     })}
     {panel.nodes.map(node => { const t = tone(node.tone); const x = node.x * S + 20, y = node.y * S + 20; return <g key={node.id}>
       {!reduce && (node.tone === "active" || node.tone === "found") && <circle key={`ring-${node.tone}`} cx={x} cy={y} r={NR} fill="none" stroke={t.stroke} strokeWidth={2}><animate attributeName="r" from={NR} to={NR + 11} dur="1.2s" repeatCount="indefinite" /><animate attributeName="opacity" from="0.8" to="0" dur="1.2s" repeatCount="indefinite" /></circle>}
       <circle cx={x} cy={y} r={NR} fill={t.fill} stroke={t.stroke} strokeWidth={2} style={{ transition: "fill .3s, stroke .3s" }} />
       <text x={x} y={y + 4} textAnchor="middle" fill={t.text} fontSize="13" fontWeight={600} fontFamily="monospace">{node.label ?? node.id}</text>
-      {node.sub && <text key={node.sub} x={x} y={y + NR + 13} textAnchor="middle" fill="#c9f27b" fontSize="11" fontWeight={600} fontFamily="monospace" className="dsviz-fade">{node.sub}</text>}
+      {node.sub && <text key={node.sub} x={x} y={y + NR + 13} textAnchor="middle" fill="rgb(var(--accent))" fontSize="11" fontWeight={600} fontFamily="monospace" className="dsviz-fade">{node.sub}</text>}
     </g>; })}
   </svg></div>;
 }

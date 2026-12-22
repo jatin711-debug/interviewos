@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { EditorProps } from "@monaco-editor/react";
-import { configureEditorAssistance, INTERVIEWOS_MONACO_THEME } from "@/lib/editor-assistance";
+import { configureEditorAssistance, MONACO_THEMES } from "@/lib/editor-assistance";
+import { useTheme } from "@/lib/theme";
 import { asset } from "@/lib/base-path";
 
 /** Served from public/ (copied by scripts/sync-monaco.mjs) so the editor never waits on a CDN. */
@@ -15,7 +16,8 @@ const Editor = dynamic(async () => {
   return Component;
 }, { ssr: false });
 
-type MonacoEditorProps = EditorProps & {
+/** The editor follows the site theme, so it takes no `theme`. */
+type MonacoEditorProps = Omit<EditorProps, "theme"> & {
   /**
    * Create the editor straight away. By default it waits until the editor is close to the
    * viewport: starting Monaco blocks the main thread, so editors further down the page should
@@ -38,10 +40,11 @@ function useNarrowScreen() {
   return narrow;
 }
 
-export function MonacoEditor({ eager = false, beforeMount, onMount, options, theme, ...props }: MonacoEditorProps) {
+export function MonacoEditor({ eager = false, beforeMount, onMount, options, ...props }: MonacoEditorProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(eager);
   const narrow = useNarrowScreen();
+  const siteTheme = useTheme();
   const baseOptions = {
     smoothScrolling: true,
     cursorSmoothCaretAnimation: "on" as const,
@@ -53,7 +56,6 @@ export function MonacoEditor({ eager = false, beforeMount, onMount, options, the
   const fitted = narrow
     ? { ...baseOptions, lineNumbersMinChars: 2, lineDecorationsWidth: 6, glyphMargin: false, folding: false, fontSize: Math.min(options?.fontSize ?? 14, 13) }
     : baseOptions;
-  const resolvedTheme = !theme || theme === "vs-dark" ? INTERVIEWOS_MONACO_THEME : theme;
   useEffect(() => {
     if (visible) return;
     const node = ref.current;
@@ -68,6 +70,6 @@ export function MonacoEditor({ eager = false, beforeMount, onMount, options, the
   }, [visible]);
 
   return <div ref={ref} className="relative h-full w-full bg-sunken">
-    {visible ? <Editor {...props} theme={resolvedTheme} options={fitted} beforeMount={monaco => { configureEditorAssistance(monaco); beforeMount?.(monaco); }} onMount={onMount} /> : props.loading}
+    {visible ? <Editor {...props} theme={MONACO_THEMES[siteTheme]} options={fitted} beforeMount={monaco => { configureEditorAssistance(monaco); beforeMount?.(monaco); }} onMount={onMount} /> : props.loading}
   </div>;
 }
