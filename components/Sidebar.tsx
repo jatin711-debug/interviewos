@@ -31,14 +31,14 @@ import { SettingsModal } from "@/components/SettingsModal";
 
 const groups = [
   {
-    label: "WORKSPACE",
+    label: "Workspace",
     items: [
       { name: "Overview", href: "/", icon: LayoutGrid },
       { name: "Code playground", href: "/python-playground", icon: Braces },
     ],
   },
   {
-    label: "YOUR LEARNING",
+    label: "Learn and practice",
     items: [
       { name: "Python foundations", href: "/python-course", icon: GraduationCap },
       { name: "Data structures & algorithms", href: "/ds-course", icon: Layers3 },
@@ -53,12 +53,12 @@ const groups = [
 ];
 const items = groups.flatMap((group) => group.items);
 const tooltip =
-  "pointer-events-none absolute left-full top-1/2 z-50 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md border border-[#33413a] bg-[#1b252b] px-2.5 py-1.5 text-xs font-medium text-[#e6efe9] shadow-lg shadow-black/40 sidebar-collapsed:group-hover:block sidebar-collapsed:group-focus-visible:block";
+  "pointer-events-none absolute left-full top-1/2 z-50 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md border border-line bg-raised px-2.5 py-1.5 text-xs font-medium text-ink shadow-lg shadow-black/40 sidebar-collapsed:group-hover:block sidebar-collapsed:group-focus-visible:block";
 
 function Brand({ size = "h-8 w-8" }: { size?: string }) {
   return (
     <span
-      className={`flex ${size} shrink-0 items-center justify-center rounded-lg bg-[#c9f27b] text-[13px] font-black tracking-[-0.06em] text-[#182119]`}
+      className={`flex ${size} shrink-0 items-center justify-center rounded-lg bg-accent text-[13px] font-black tracking-[-0.06em] text-accent-ink`}
     >
       io
     </span>
@@ -151,7 +151,7 @@ export function Sidebar() {
     ? "Personal workspace"
     : profile.currentStreak
       ? `${profile.currentStreak} day streak`
-      : "Practice today to start a streak";
+      : "No streak yet";
   const targetDate = profile?.targetDate
     ? new Date(profile.targetDate).toLocaleDateString("en-CA", {
         month: "short",
@@ -171,19 +171,19 @@ export function Sidebar() {
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
       {/* Mobile Top Bar */}
-      <div className="sticky top-0 z-40 border-b border-[#27313b] bg-[#10161d]/95 backdrop-blur md:hidden">
+      <div className="sticky top-0 z-40 border-b border-line bg-sunken/95 backdrop-blur md:hidden">
         <div className="flex h-14 items-center gap-2 px-4">
           <Link href="/" className="flex min-w-0 items-center gap-2.5">
             <Brand />
-            <span className="text-sm font-semibold tracking-tight text-white">
-              interview<span className="text-[#c9f27b]">os</span>
+            <span className="text-sm font-semibold tracking-tight text-ink">
+              interview<span className="text-accent">os</span>
             </span>
           </Link>
-          <span className="ml-auto truncate text-xs text-[#8a9b8f]">{current?.name}</span>
+          <span className="ml-auto truncate text-xs text-faint">{current?.name}</span>
           <button
             onClick={() => setPaletteOpen(true)}
             aria-label="Quick search"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#2c3838] text-[#b7c7be] active:bg-[#1a232b]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-body active:bg-raised"
           >
             <Search className="h-4 w-4" />
           </button>
@@ -191,7 +191,7 @@ export function Sidebar() {
             onClick={() => setMenuOpen(!menuOpen)}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#2c3838] text-[#d4dfd8] active:bg-[#1a232b]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-body active:bg-raised"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
@@ -204,11 +204,11 @@ export function Sidebar() {
           <nav
             id="mobile-nav"
             aria-label="Main navigation"
-            className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-y border-[#202a33] bg-[#10161d] px-3 pb-4 pt-2 shadow-2xl shadow-black/60"
+            className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-y border-line bg-sunken px-3 pb-4 pt-2 shadow-2xl shadow-black/60"
           >
             {groups.map((group) => (
               <div key={group.label} className="mt-2">
-                <p className="px-2.5 pb-1.5 pt-2 text-[10px] font-bold tracking-[0.14em] text-[#6f7d89]">{group.label}</p>
+                <p className="px-2.5 pb-1.5 pt-2 text-xs font-semibold text-faint">{group.label}</p>
                 <div className="grid grid-cols-1 gap-0.5 min-[480px]:grid-cols-2">
                   {group.items.map((item) => {
                     const active = pathname === item.href;
@@ -220,10 +220,10 @@ export function Sidebar() {
                         onClick={() => setMenuOpen(false)}
                         aria-current={active ? "page" : undefined}
                         className={`flex min-h-11 items-center gap-3 rounded-lg px-2.5 text-sm font-medium ${
-                          active ? "bg-[#263428] text-[#d6f6a5]" : "text-[#b3c0ca] active:bg-[#1a232b]"
+                          active ? "bg-tint-strong text-accent-soft" : "text-body active:bg-raised"
                         }`}
                       >
-                        <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[#c9f27b]" : "text-[#71818e]"}`} strokeWidth={1.8} />
+                        <Icon className={`h-4 w-4 shrink-0 ${active ? "text-accent" : "text-faint"}`} strokeWidth={1.8} />
                         {item.name}
                       </Link>
                     );
@@ -231,11 +231,11 @@ export function Sidebar() {
                 </div>
               </div>
             ))}
-            <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#202a33] px-2.5 pt-3 text-xs text-[#82909a]">
+            <div className="mt-4 flex items-center justify-between gap-2 border-t border-line px-2.5 pt-3 text-xs text-faint">
               <span className="flex items-center gap-2">
-                <CalendarDays className="h-3.5 w-3.5 text-[#c9f27b]" />
-                {days ?? "—"} days<span className="text-[#4f5d66]">·</span>
-                <Flame className="h-3.5 w-3.5 text-[#c9f27b]" />
+                <CalendarDays className="h-3.5 w-3.5 text-accent" />
+                {days ?? "—"} days<span className="text-faint">·</span>
+                <Flame className="h-3.5 w-3.5 text-accent" />
                 {streak}
               </span>
               <button
@@ -243,7 +243,7 @@ export function Sidebar() {
                   setMenuOpen(false);
                   setSettingsOpen(true);
                 }}
-                className="inline-flex items-center gap-1 rounded-md border border-[#2c3838] px-2 py-1 text-[#c9e9a8]"
+                className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-accent-soft"
               >
                 <Settings className="h-3.5 w-3.5" /> Settings
               </button>
@@ -253,7 +253,7 @@ export function Sidebar() {
       </div>
 
       {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[var(--sidebar-w)] flex-col border-r border-[#27313b] bg-[#10161d] transition-[width] duration-200 md:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[var(--sidebar-w)] flex-col border-r border-line bg-sunken transition-[width] duration-200 md:flex">
         <div className="flex items-center gap-2 px-3 pb-3 pt-4 sidebar-collapsed:flex-col sidebar-collapsed:px-2">
           <Link
             href="/"
@@ -261,10 +261,10 @@ export function Sidebar() {
           >
             <Brand />
             <span className="min-w-0 sidebar-collapsed:hidden">
-              <span className="block text-[15px] font-bold leading-5 tracking-[-0.04em] text-[#f3f6f4]">
-                interview<span className="text-[#c9f27b]">os.</span>
+              <span className="block text-[15px] font-bold leading-5 tracking-[-0.04em] text-ink">
+                interview<span className="text-accent">os.</span>
               </span>
-              <span className="block text-[9px] font-medium tracking-[0.14em] text-[#758390]">YOUR PREP SPACE</span>
+              <span className="block text-xs text-faint">Interview prep</span>
             </span>
             <span className={tooltip}>Overview</span>
           </Link>
@@ -272,7 +272,7 @@ export function Sidebar() {
             onClick={toggle}
             aria-expanded={!collapsed}
             aria-controls="app-sidebar"
-            className="group relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#7d8b97] transition hover:bg-[#1a232b] hover:text-[#e6eeeb]"
+            className="group relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-faint transition hover:bg-raised hover:text-ink"
           >
             <PanelLeftClose className="h-4 w-4 sidebar-collapsed:hidden" strokeWidth={1.8} />
             <PanelLeftOpen className="hidden h-4 w-4 sidebar-collapsed:block" strokeWidth={1.8} />
@@ -290,11 +290,11 @@ export function Sidebar() {
         <div className="px-2.5 pb-3 sidebar-collapsed:px-2">
           <button
             onClick={() => setPaletteOpen(true)}
-            className="group relative flex h-9 w-full items-center gap-2 rounded-lg border border-[#253138] bg-[#141d24] px-2.5 text-xs text-[#8899a3] transition hover:border-[#4c6654] hover:text-[#edf3ef] sidebar-collapsed:justify-center sidebar-collapsed:px-0"
+            className="group relative flex h-9 w-full items-center gap-2 rounded-lg border border-line bg-panel px-2.5 text-xs text-faint transition hover:border-line-strong hover:text-ink sidebar-collapsed:justify-center sidebar-collapsed:px-0"
           >
-            <Search className="h-3.5 w-3.5 shrink-0 text-[#c9f27b]" />
+            <Search className="h-3.5 w-3.5 shrink-0 text-accent" />
             <span className="flex-1 truncate text-left sidebar-collapsed:hidden">Quick jump…</span>
-            <kbd className="rounded border border-[#2c3a40] bg-[#0e151a] px-1.5 py-0.5 font-mono text-[10px] text-[#7d918b] sidebar-collapsed:hidden">
+            <kbd className="rounded border border-line bg-sunken px-1.5 py-0.5 font-mono text-xs text-faint sidebar-collapsed:hidden">
               ⌘K
             </kbd>
             <span className={tooltip} aria-hidden="true">
@@ -310,10 +310,10 @@ export function Sidebar() {
         >
           {groups.map((group, index) => (
             <div key={group.label} className="mb-4">
-              <p className="mb-1.5 px-2.5 text-[10px] font-bold tracking-[0.14em] text-[#6f7d89] sidebar-collapsed:hidden">
+              <p className="mb-1.5 px-2.5 text-xs font-semibold text-faint sidebar-collapsed:hidden">
                 {group.label}
               </p>
-              {index > 0 && <div aria-hidden="true" className="mx-2 mb-3 hidden border-t border-[#25303a] sidebar-collapsed:block" />}
+              {index > 0 && <div aria-hidden="true" className="mx-2 mb-3 hidden border-t border-line sidebar-collapsed:block" />}
               <div className="space-y-0.5">
                 {group.items.map((item) => {
                   const active = pathname === item.href;
@@ -325,16 +325,15 @@ export function Sidebar() {
                       aria-current={active ? "page" : undefined}
                       aria-label={item.name}
                       className={`group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition sidebar-collapsed:justify-center sidebar-collapsed:px-0 ${
-                        active ? "bg-[#263428] text-[#d6f6a5]" : "text-[#9ba9b5] hover:bg-[#1a232b] hover:text-[#edf3ef]"
+                        active ? "bg-tint-strong text-accent-soft" : "text-subtle hover:bg-raised hover:text-ink"
                       }`}
                     >
                       <Icon
-                        className={`h-4 w-4 shrink-0 ${active ? "text-[#c9f27b]" : "text-[#71818e] group-hover:text-[#b3c2cc]"}`}
+                        className={`h-4 w-4 shrink-0 ${active ? "text-accent" : "text-faint group-hover:text-body"}`}
                         strokeWidth={1.8}
                       />
                       <span className="flex-1 truncate sidebar-collapsed:hidden">{item.name}</span>
-                      {active && <span className="h-1.5 w-1.5 rounded-full bg-[#c9f27b] sidebar-collapsed:hidden" />}
-                      <span className={tooltip} aria-hidden="true">
+                                            <span className={tooltip} aria-hidden="true">
                         {item.name}
                       </span>
                     </Link>
@@ -345,36 +344,36 @@ export function Sidebar() {
           ))}
         </nav>
 
-        <div className="space-y-2 border-t border-[#202a33] px-2.5 py-3 sidebar-collapsed:px-2">
+        <div className="space-y-2 border-t border-line px-2.5 py-3 sidebar-collapsed:px-2">
           <button
             onClick={() => setSettingsOpen(true)}
-            className="group relative flex w-full items-center gap-2.5 rounded-lg border border-[#2c3838] bg-[#1a2423] px-2.5 py-2 text-left transition hover:border-[#5b7a5d] sidebar-collapsed:flex-col sidebar-collapsed:gap-0 sidebar-collapsed:px-1 sidebar-collapsed:py-1.5"
+            className="group relative flex w-full items-center gap-2.5 rounded-lg border border-line bg-raised px-2.5 py-2 text-left transition hover:border-line-accent sidebar-collapsed:flex-col sidebar-collapsed:gap-0 sidebar-collapsed:px-1 sidebar-collapsed:py-1.5"
           >
-            <CalendarDays className="h-4 w-4 shrink-0 text-[#c9f27b] sidebar-collapsed:hidden" />
+            <CalendarDays className="h-4 w-4 shrink-0 text-accent sidebar-collapsed:hidden" />
             <div className="min-w-0 flex-1 sidebar-collapsed:hidden">
-              <p className="text-[13px] font-semibold text-[#f2f7f0]">
-                {days ?? "—"} <span className="font-normal text-[#9aa99e]">days to go</span>
+              <p className="text-[13px] font-semibold text-ink">
+                {days ?? "—"} <span className="font-normal text-subtle">days to go</span>
               </p>
-              <p className="truncate text-[10px] text-[#768a7b]">Target · {targetDate}</p>
+              <p className="truncate text-xs text-faint">Target · {targetDate}</p>
             </div>
-            <Settings className="h-3.5 w-3.5 shrink-0 text-[#72887d] group-hover:text-[#c9f27b] sidebar-collapsed:hidden" />
-            <span className="hidden text-sm font-semibold leading-5 text-[#f2f7f0] sidebar-collapsed:block">{days ?? "—"}</span>
-            <span className="hidden text-[9px] uppercase tracking-wider text-[#8a9b8f] sidebar-collapsed:block">days</span>
+            <Settings className="h-3.5 w-3.5 shrink-0 text-faint group-hover:text-accent sidebar-collapsed:hidden" />
+            <span className="hidden text-sm font-semibold leading-5 text-ink sidebar-collapsed:block">{days ?? "—"}</span>
+            <span className="hidden text-xs uppercase tracking-wider text-faint sidebar-collapsed:block">days</span>
             <span className={tooltip} aria-hidden="true">
               {days ?? "—"} days to go · Click for settings &amp; backup
             </span>
           </button>
           <button
             onClick={() => setSettingsOpen(true)}
-            className="group relative flex w-full items-center gap-2.5 rounded-lg px-0.5 py-0.5 text-left transition hover:bg-[#182229] sidebar-collapsed:justify-center sidebar-collapsed:px-0"
+            className="group relative flex w-full items-center gap-2.5 rounded-lg px-0.5 py-0.5 text-left transition hover:bg-panel sidebar-collapsed:justify-center sidebar-collapsed:px-0"
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#35463a] text-[11px] font-bold text-[#d4f4a2]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tint-strong text-xs font-bold text-accent-soft">
               {initials || <User className="h-4 w-4" />}
             </div>
             <div className="min-w-0 flex-1 sidebar-collapsed:hidden">
-              <p className="truncate text-[13px] font-semibold text-[#ecf1ee]">{profile?.name || "Your workspace"}</p>
-              <p className="flex items-center gap-1 truncate text-[11px] text-[#82909a]">
-                <Flame className="h-3 w-3 shrink-0 text-[#c9f27b]" /> {streak}
+              <p className="truncate text-[13px] font-semibold text-ink">{profile?.name || "Your workspace"}</p>
+              <p className="flex items-center gap-1 truncate text-xs text-faint">
+                <Flame className="h-3 w-3 shrink-0 text-accent" /> {streak}
               </p>
             </div>
             <span className={tooltip} aria-hidden="true">

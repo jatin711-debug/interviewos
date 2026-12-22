@@ -2,40 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The palette, as RGB channels. tailwind.config.js exposes each one as a colour name (bg-panel, text-ink, ...). */
 @layer base {
   :root {
-    --background: 224 71% 4%;
-    --foreground: 213 31% 91%;
-    --muted: 223 47% 11%;
-    --muted-foreground: 215.4 16.3% 56.9%;
-    --popover: 224 71% 4%;
-    --popover-foreground: 215 20.2% 65.1%;
-    --card: 224 71% 4%;
-    --card-foreground: 213 31% 91%;
-    --border: 216 34% 17%;
-    --input: 216 34% 17%;
-    --primary: 210 100% 52%;
-    --primary-foreground: 222.2 47.4% 1.2%;
-    --secondary: 222.2 47.4% 11.2%;
-    --secondary-foreground: 210 40% 98%;
-    --accent: 216 34% 17%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
-    --ring: 216 34% 17%;
-    --radius: 0.5rem;
+    color-scheme: dark;
+    --canvas: 11 17 21; /* #0b1115 */
+    --sunken: 13 20 25; /* #0d1419 */
+    --panel: 20 29 34; /* #141d22 */
+    --raised: 29 41 46; /* #1d292e */
+    --tint: 25 39 31; /* #19271f */
+    --tint-strong: 38 56 42; /* #26382a */
+    --line: 40 53 59; /* #28353b */
+    --line-strong: 61 79 75; /* #3d4f4b */
+    --line-accent: 111 145 82; /* #6f9152 */
+    --ink: 240 246 241; /* #f0f6f1 */
+    --body: 198 211 204; /* #c6d3cc */
+    --subtle: 166 183 174; /* #a6b7ae */
+    --faint: 143 161 153; /* #8fa199 */
+    --accent: 201 242 123; /* #c9f27b */
+    --accent-hover: 220 255 161; /* #dcffa1 */
+    --accent-ink: 23 36 24; /* #172418 */
+    --accent-soft: 197 230 164; /* #c5e6a4 */
+    --success: 127 220 156; /* #7fdc9c */
+    --success-bg: 19 41 29; /* #13291d */
+    --success-line: 47 97 68; /* #2f6144 */
+    --warn: 240 200 113; /* #f0c871 */
+    --warn-bg: 43 36 20; /* #2b2414 */
+    --warn-line: 102 83 39; /* #665327 */
+    --danger: 251 163 173; /* #fba3ad */
+    --danger-bg: 46 23 27; /* #2e171b */
+    --danger-line: 111 52 61; /* #6f343d */
+    --danger-solid: 192 59 77; /* #c03b4d */
+    --info: 156 201 245; /* #9cc9f5 */
+    --info-bg: 20 38 58; /* #14263a */
+    --info-line: 49 84 122; /* #31547a */
   }
 }
 
 /* Desktop sidebar width; collapsing it is a CSS-only change so it never flashes on load. */
-:root { --sidebar-w: 13.5rem; }
+:root { --sidebar-w: 15.5rem; }
 html[data-sidebar="collapsed"] { --sidebar-w: 4.25rem; }
 
 body {
-  background-color: #0c1217;
-  background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(154, 214, 118, 0.055), transparent 70%);
-  background-attachment: fixed;
-  color: #e6eeeb;
+  background-color: rgb(var(--canvas));
+  color: rgb(var(--ink));
   font-family: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
 }
@@ -50,15 +60,15 @@ body {
 
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: 2px solid #c9f27b;
+  outline: 2px solid rgb(var(--accent));
   outline-offset: 2px;
 }
-::selection { background: #c9f27b44; color: #f5fff1; }
+::selection { background: rgb(var(--accent) / 0.27); color: rgb(var(--ink)); }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -66,12 +76,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2b3c42;
+  background: rgb(var(--line-strong));
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #425b5a;
+  background: rgb(var(--faint));
 }
 
 /* ---- Data structures & algorithms visualizer (components/ds-viz) ---- */

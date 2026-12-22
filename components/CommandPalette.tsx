@@ -58,24 +58,24 @@ export function CommandPalette({
 
   const baseItems: CommandItem[] = useMemo(
     () => [
-      { id: "act-patterns", label: "Open Pattern Lab & Blind Drill", subtitle: "Train which pattern to pick without spoilers", group: "Quick Actions", href: "/dsa?view=patterns", badge: "4+ YoE" },
-      { id: "act-mock", label: "Start Blind Mock Interview", subtitle: "35-min timed coding screen with category hidden", group: "Quick Actions", href: "/dsa?view=mock", badge: "35m" },
-      { id: "act-review", label: "Open Spaced Review Queue", subtitle: "Re-solve due DSA problems from scratch", group: "Quick Actions", href: "/dsa?view=review" },
-      { id: "act-settings", label: "Workspace Settings & Backup", subtitle: "Edit target role, interview date, or export/import JSON", group: "Quick Actions", action: () => { onClose(); onOpenSettings(); } },
-      { id: "nav-home", label: "Overview Dashboard", subtitle: "Progress, heatmap, weak patterns & roadmap", group: "Workspace", href: "/" },
-      { id: "nav-dsa", label: "DSA Practice Dojo", subtitle: `${DSA_PROBLEM_SUMMARIES.length} coding problems with browser Python`, group: "Workspace", href: "/dsa" },
-      { id: "nav-ds-course", label: "Data Structures & Algorithms Course", subtitle: "Interactive visualizers and guided lessons", group: "Workspace", href: "/ds-course" },
-      { id: "nav-python", label: "Python Foundations Course", subtitle: "Idiomatic Python, Pydantic, concurrency & internals", group: "Workspace", href: "/python-course" },
-      { id: "nav-playground", label: "Code Playground", subtitle: "Scratchpad in Python & JavaScript", group: "Workspace", href: "/python-playground" },
-      { id: "nav-lld", label: "Low-Level Design Lab", subtitle: "SOLID, design patterns, OOP systems & concurrency", group: "Workspace", href: "/lld" },
-      { id: "nav-hld", label: "System Design Studio (HLD)", subtitle: "Distributed architecture concepts & guided case studies", group: "Workspace", href: "/hld" },
-      { id: "nav-db", label: "Database Internals & SQL Lab", subtitle: "MVCC, B-Trees, LSM, Raft & graded SQL challenges", group: "Workspace", href: "/databases" },
-      { id: "nav-cs", label: "CS Fundamentals & Flashcards", subtitle: "SM-2 flashcards for Python, DSA, Go, Rust, OS", group: "Workspace", href: "/cs-fundamentals" },
-      { id: "nav-grill", label: "Behavioral Grill & STAR Vault", subtitle: "4+ YoE senior questions, follow-up probes & STAR stories", group: "Workspace", href: "/grill-me" },
+      { id: "act-patterns", label: "Open the pattern lab", subtitle: "Train which pattern to pick without spoilers", group: "Quick Actions", href: "/dsa?view=patterns" },
+      { id: "act-mock", label: "Start a mock interview", subtitle: "35-min timed coding screen with category hidden", group: "Quick Actions", href: "/dsa?view=mock", badge: "35m" },
+      { id: "act-review", label: "Open the review queue", subtitle: "Re-solve due DSA problems from scratch", group: "Quick Actions", href: "/dsa?view=review" },
+      { id: "act-settings", label: "Settings and backup", subtitle: "Edit target role, interview date, or export/import JSON", group: "Quick Actions", action: () => { onClose(); onOpenSettings(); } },
+      { id: "nav-home", label: "Overview", subtitle: "Progress, heatmap, weak patterns & roadmap", group: "Workspace", href: "/" },
+      { id: "nav-dsa", label: "DSA practice", subtitle: `${DSA_PROBLEM_SUMMARIES.length} coding problems with browser Python`, group: "Workspace", href: "/dsa" },
+      { id: "nav-ds-course", label: "Data structures & algorithms", subtitle: "Interactive visualizers and guided lessons", group: "Workspace", href: "/ds-course" },
+      { id: "nav-python", label: "Python foundations", subtitle: "Idiomatic Python, Pydantic, concurrency & internals", group: "Workspace", href: "/python-course" },
+      { id: "nav-playground", label: "Code playground", subtitle: "Run Python, JavaScript, Go and Rust", group: "Workspace", href: "/python-playground" },
+      { id: "nav-lld", label: "Low-level design", subtitle: "SOLID, design patterns, OOP systems & concurrency", group: "Workspace", href: "/lld" },
+      { id: "nav-hld", label: "System design", subtitle: "Distributed architecture concepts & guided case studies", group: "Workspace", href: "/hld" },
+      { id: "nav-db", label: "Databases", subtitle: "MVCC, B-Trees, LSM, Raft & graded SQL challenges", group: "Workspace", href: "/databases" },
+      { id: "nav-cs", label: "CS fundamentals", subtitle: "Flashcards for Python, DSA, Go, Rust, OS", group: "Workspace", href: "/cs-fundamentals" },
+      { id: "nav-grill", label: "Interview prep", subtitle: "Behavioral questions, follow-ups and STAR stories", group: "Workspace", href: "/grill-me" },
       ...ALL_TOPICS.map<CommandItem>((topic) => ({
         id: `topic-${topic}`,
         label: topic,
-        subtitle: "Jump to pattern problems in DSA Dojo",
+        subtitle: "Jump to pattern problems in DSA practice",
         group: "DSA Patterns",
         href: `/dsa?topic=${encodeURIComponent(topic)}`,
       })),
@@ -159,21 +159,21 @@ export function CommandPalette({
         aria-modal="true"
         aria-label="Quick search"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#354840] bg-[#121c20] shadow-2xl shadow-black/70"
+        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-2xl shadow-black/70"
       >
-        <div className="flex items-center gap-3 border-b border-[#263536] px-4 py-3.5">
-          <Search className="h-4 w-4 shrink-0 text-[#c9f27b]" />
+        <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">
+          <Search className="h-4 w-4 shrink-0 text-accent" />
           <input
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Jump to any DSA problem, pattern, course, HLD, LLD, or action…"
-            className="w-full bg-transparent text-sm text-[#eef6ef] outline-none placeholder:text-[#6f857d]"
+            className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-faint"
           />
           <button
             onClick={onClose}
             aria-label="Close search"
-            className="rounded-lg p-1 text-[#7e948b] hover:bg-[#1e2c2a] hover:text-white"
+            className="rounded-lg p-1 text-faint hover:bg-raised hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
@@ -181,7 +181,7 @@ export function CommandPalette({
 
         <div className="max-h-[56vh] overflow-y-auto p-2">
           {results.length === 0 ? (
-            <p className="py-10 text-center text-sm text-[#7f968b]">No matches for &ldquo;{query}&rdquo;.</p>
+            <p className="py-10 text-center text-sm text-faint">No matches for &ldquo;{query}&rdquo;.</p>
           ) : (
             results.map((item, idx) => {
               const Icon = iconFor(item);
@@ -192,45 +192,45 @@ export function CommandPalette({
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => runItem(item)}
                   className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
-                    active ? "bg-[#233526] text-[#e7fad0]" : "text-[#c5d4cd] hover:bg-[#1a262a]"
+                    active ? "bg-tint-strong text-ink" : "text-body hover:bg-raised"
                   }`}
                 >
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                      active ? "bg-[#c9f27b] text-[#172418]" : "bg-[#1b272a] text-[#8ca398]"
+                      active ? "bg-accent text-accent-ink" : "bg-raised text-faint"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{item.label}</span>
-                    <span className="block truncate text-xs text-[#7e958b]">
+                    <span className="block truncate text-xs text-faint">
                       {item.group} · {item.subtitle}
                     </span>
                   </span>
                   {item.badge && (
                     <span
-                      className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                      className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold ${
                         item.badge === "Easy"
-                          ? "bg-emerald-950/50 text-emerald-300"
+                          ? "bg-success-bg text-success"
                           : item.badge === "Medium"
-                            ? "bg-amber-950/50 text-amber-300"
+                            ? "bg-warn-bg text-warn"
                             : item.badge === "Hard"
-                              ? "bg-rose-950/50 text-rose-300"
-                              : "bg-[#263826] text-[#c9f27b]"
+                              ? "bg-danger-bg text-danger"
+                              : "bg-tint-strong text-accent"
                       }`}
                     >
                       {item.badge}
                     </span>
                   )}
-                  <ArrowRight className={`h-3.5 w-3.5 shrink-0 ${active ? "text-[#c9f27b]" : "text-transparent"}`} />
+                  <ArrowRight className={`h-3.5 w-3.5 shrink-0 ${active ? "text-accent" : "text-transparent"}`} />
                 </button>
               );
             })
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#243235] bg-[#0e161a] px-4 py-2 text-[11px] text-[#748a82]">
+        <div className="flex items-center justify-between border-t border-line bg-sunken px-4 py-2 text-xs text-faint">
           <span>↑↓ navigate · ↵ open · Esc close</span>
           <span>{DSA_PROBLEM_SUMMARIES.length} DSA problems indexed</span>
         </div>

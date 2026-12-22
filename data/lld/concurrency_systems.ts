@@ -89,22 +89,20 @@ class PerClientRateLimiter:
 # Multi-threaded Verification
 if __name__ == "__main__":
     limiter = TokenBucket(capacity=5, refill_rate_per_sec=2.0)
-    passed = 0
-    rejected = 0
+    counts = {"passed": 0, "rejected": 0}
+    counts_lock = threading.Lock()  # += on shared data is not atomic
 
     def worker():
-        nonlocal passed, rejected
         for _ in range(5):
-            if limiter.allow(1.0):
-                passed += 1
-            else:
-                rejected += 1
+            outcome = "passed" if limiter.allow(1.0) else "rejected"
+            with counts_lock:
+                counts[outcome] += 1
             time.sleep(0.05)
 
     threads = [threading.Thread(target=worker) for _ in range(4)]
     for t in threads: t.start()
     for t in threads: t.join()
-    print(f"Token Bucket Run Completed: Passed={passed}, Rejected={rejected}")`,
+    print(f"Token Bucket Run Completed: Passed={counts['passed']}, Rejected={counts['rejected']}")`,
     goCode: `// Production-Grade Lock-Free & Mutex Token Bucket in Go
 package main
 

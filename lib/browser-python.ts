@@ -69,6 +69,12 @@ export function preloadPython(): void {
   }
 }
 
+/** Resolves once Python can run code; rejects with a readable message if it could not be loaded. */
+export async function whenPythonReady(): Promise<void> {
+  preloadPython();
+  await warm;
+}
+
 export async function runPython(code: string, { input = "", imports, timeoutMs = 30_000, checkTimeoutMs, signal, onOutput }: RunOptions = {}): Promise<PythonRun> {
   if (signal?.aborted) return { output: "", error: "Cancelled.", timedOut: false, runtimeMs: 0 };
   let worker: Worker;

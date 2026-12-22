@@ -9,6 +9,20 @@
 // can enforce a per-check time limit by terminating the worker.
 import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.4/full/pyodide.mjs";
 
+const RESET_LOGGING = `
+def _reset_logging():
+    import sys
+    if "logging" in sys.modules:
+        root = sys.modules["logging"].getLogger()
+        for handler in root.handlers[:]:
+            root.removeHandler(handler)
+        root.setLevel("WARNING")
+_reset_logging()
+`;
+
+// "Loading pydantic..." is not part of the program's output. Failures still surface when the import fails.
+const quiet = { messageCallback() {} };
+
 let pyodide;
 let busy = false;
 
@@ -62,11 +76,13 @@ self.onmessage = async ({ data }) => {
   try {
     // Load any packages the code imports that are not part of the core build (e.g. sqlite3).
     // Graded scripts embed the learner's code as a string, so the page also passes it in `imports`.
-    await pyodide.loadPackagesFromImports(code);
-    if (imports) await pyodide.loadPackagesFromImports(imports);
+    await pyodide.loadPackagesFromImports(code, quiet);
+    if (imports) await pyodide.loadPackagesFromImports(imports, quiet);
     dict = pyodide.globals.get("dict");
     globals = dict();
     globals.set("__name__", "__main__");
+    // Logging setup lives in the module, not the namespace, so an earlier run would make basicConfig() a no-op.
+    pyodide.runPython(RESET_LOGGING);
     // A fresh namespace keeps a previous run from changing the next one.
     const result = await pyodide.runPythonAsync(code, { globals });
     if (result && typeof result.destroy === "function") result.destroy();

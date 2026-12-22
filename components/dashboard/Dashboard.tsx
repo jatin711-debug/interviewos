@@ -17,10 +17,9 @@ import {
   Layers3,
   MessagesSquare,
   Network,
-  Settings,
-  Sparkles,
   Target,
 } from "lucide-react";
+import { PageHeader, primaryButton, secondaryButton } from "@/components/PageHeader";
 import type { DSACategory } from "@/data/dsa/types";
 import { problemProgress } from "@/data/dsa-curriculum";
 import { PATTERN_PLAYBOOKS } from "@/data/dsa-patterns";
@@ -37,8 +36,8 @@ const areas = [
   { number: "04", title: "Low-level design", description: "Explore SOLID principles, design patterns, object models, and concurrency.", href: "/lld", icon: Layers3, label: "DESIGN" },
   { number: "05", title: "System design", description: "Work through distributed architecture concepts and senior case studies.", href: "/hld", icon: Network, label: "ARCHITECTURE" },
   { number: "06", title: "Database internals & SQL", description: "Storage engines, MVCC, Raft consensus, and graded SQL interview queries.", href: "/databases", icon: Database, label: "FOUNDATIONS" },
-  { number: "07", title: "CS fundamentals", description: "Strengthen core systems & language internals with SM-2 flashcards.", href: "/cs-fundamentals", icon: BookOpen, label: "REVIEW" },
-  { number: "08", title: "Behavioral grill & STAR vault", description: "Rehearse 4+ YoE leadership/architecture stories with timed follow-up probes.", href: "/grill-me", icon: MessagesSquare, label: "REFLECT" },
+  { number: "07", title: "CS fundamentals", description: "Strengthen core systems & language internals with spaced-repetition flashcards.", href: "/cs-fundamentals", icon: BookOpen, label: "REVIEW" },
+  { number: "08", title: "Interview prep", description: "Practice behavioral answers with timed follow-up questions.", href: "/grill-me", icon: MessagesSquare, label: "REFLECT" },
 ];
 
 export type DashboardProblemRef = ProblemRef & { category: DSACategory };
@@ -87,7 +86,7 @@ export function Dashboard({ catalog }: { catalog: DashboardCatalog }) {
   const roadmap = state && today ? buildRoadmap(state.profile.planStartDate, state.profile.targetDate, new Date(today)) : null;
   const currentBlock = roadmap?.blocks.find((block) => block.state === "current");
   const shortDate = (date: Date) => date.toLocaleDateString("en-CA", { month: "short", day: "numeric" });
-  const name = state?.profile.name?.split(" ")[0] || "there";
+  const name = state?.profile.name?.trim().split(" ")[0] || "";
 
   // Top 4 weakest 4+ YoE must-know patterns to guide today's session
   const focusPatterns = useMemo(() => {
@@ -126,170 +125,120 @@ export function Dashboard({ catalog }: { catalog: DashboardCatalog }) {
 
   return (
     <div className="mx-auto max-w-[1500px] px-4 pb-12 pt-6 sm:px-7 lg:px-10 lg:pt-9">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2 text-[#758890]">
-          <span>YOUR WORKSPACE</span>
-          <span className="text-[#52636b]">/</span>
-          <span className="font-medium text-[#b2c0bf]">Overview</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-2 text-[#85978f]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#c9f27b]" />{" "}
-            {state?.profile.targetRole || "SENIOR SOFTWARE ENGINEER (4+ YOE)"}
-          </span>
+      <PageHeader
+        title={name ? `Welcome back, ${name}` : "Welcome to InterviewOS"}
+        description={`Preparing for: ${state?.profile.targetRole || "Senior Software Engineer"}. Pick up where you left off, or start with the patterns that need the most work.`}
+        actions={<>
+          <Link href="/dsa" className={primaryButton}>{solved ? "Continue DSA practice" : "Start DSA practice"} <ArrowRight className="h-4 w-4" /></Link>
+          <Link href="/dsa?view=patterns" className={secondaryButton}><Brain className="h-4 w-4" /> Pattern lab</Link>
+          <Link href="/python-playground" className={secondaryButton}><Braces className="h-4 w-4" /> Playground</Link>
+        </>}
+        aside={
           <button
             onClick={() => window.dispatchEvent(new CustomEvent("interviewos:open-settings"))}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#2c3a3b] bg-[#141e23] px-2.5 py-1 text-[11px] text-[#9eb4ab] hover:border-[#4e6759] hover:text-white"
+            className="flex w-full items-center gap-4 rounded-xl border border-line bg-panel px-5 py-4 text-left transition hover:border-line-accent sm:w-80"
           >
-            <Settings className="h-3 w-3" /> Plan &amp; backup
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-tint-strong text-accent"><CalendarDays className="h-5 w-5" /></span>
+            <span>
+              <span className="block text-xs font-medium text-subtle">Interview date</span>
+              <span className="mt-0.5 block text-base font-semibold tabular-nums text-ink">{days === null ? "Loading…" : `${days} days to go`}</span>
+              <span className="mt-0.5 block text-xs text-faint">Edit your plan or back up your data</span>
+            </span>
           </button>
-        </div>
-      </div>
-
-      <header className="relative overflow-hidden rounded-[22px] border border-[#35483b] bg-[linear-gradient(135deg,#1b2c23_0%,#15211c_58%,#131d21_100%)] p-6 shadow-xl shadow-black/25 sm:p-9">
-        <div className="pointer-events-none absolute -right-16 -top-28 h-72 w-72 rounded-full bg-[#c9f27b]/10 blur-3xl" />
-        <div className="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <div>
-            <div className="mb-4 flex items-center gap-2 text-[11px] font-bold tracking-[0.15em] text-[#b6dca0]">
-              <Sparkles className="h-4 w-4" /> A LITTLE PROGRESS, EVERY DAY
-            </div>
-            <h1 className="text-3xl font-semibold tracking-[-0.045em] text-[#f3f8f2] sm:text-4xl">
-              Good to see you, {name}
-              <span className="text-[#c9f27b]">.</span>
-            </h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-[#b4c6b7]">
-              Train pattern recognition without spoilers, drill timed mocks, and sharpen system design &amp; behavioral depth for senior rounds.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              <Link
-                href="/dsa"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#c9f27b] px-4 py-2.5 text-sm font-semibold text-[#172418] shadow-sm shadow-[#c9f27b]/20 transition hover:bg-[#dcffa1] active:scale-[0.98]"
-              >
-                Continue DSA practice <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/dsa?view=patterns"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#6d8f5c] bg-[#22351f] px-4 py-2.5 text-sm font-semibold text-[#d9f5c0] transition hover:bg-[#2b4527]"
-              >
-                <Brain className="h-4 w-4" /> Pattern Lab &amp; Blind Drill
-              </Link>
-              <Link
-                href="/python-playground"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#526855] bg-[#1d2c22] px-4 py-2.5 text-sm font-medium text-[#e0eee0] transition hover:bg-[#283c2b]"
-              >
-                <Braces className="h-4 w-4" /> Playground
-              </Link>
-            </div>
-          </div>
-          <button
-            onClick={() => window.dispatchEvent(new CustomEvent("interviewos:open-settings"))}
-            className="flex items-center gap-4 rounded-xl border border-[#415348] bg-[#111c17]/80 px-5 py-4 text-left shadow-md shadow-black/20 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#6d8f5c]"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2c4030] text-[#c9f27b]">
-              <CalendarDays className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-[#8da393]">Your target</p>
-              <p className="mt-1 text-sm font-semibold tabular-nums text-[#e1eee0]">
-                {days === null ? "Loading your plan" : `${days} days to go`}
-              </p>
-              <p className="mt-0.5 text-[11px] text-[#7a9282]">Click to edit date or backup</p>
-            </div>
-          </button>
-        </div>
-      </header>
+        }
+      />
 
       {failed && (
-        <p role="alert" className="mt-4 rounded-xl border border-amber-800/60 bg-amber-950/20 px-4 py-3 text-sm text-amber-200">
+        <p role="alert" className="mt-4 rounded-xl border border-warn-line bg-warn-bg px-4 py-3 text-sm text-warn">
           Couldn’t load your saved progress. Refresh to try again.
         </p>
       )}
 
       {/* KPI Strip */}
       <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <Link href="/dsa" className="group rounded-2xl border border-[#29363c] bg-[#141e23] p-5 shadow-md shadow-black/15 transition hover:-translate-y-0.5 hover:border-[#526b57] hover:bg-[#172327]">
+        <Link href="/dsa" className="group rounded-2xl border border-line bg-panel p-5 shadow-md shadow-black/15 transition hover:-translate-y-0.5 hover:border-line-strong hover:bg-panel">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#8fa29f]">DSA solved</span>
-            <ArrowUpRight className="h-4 w-4 text-[#6b817c] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#c9f27b]" />
+            <span className="text-xs font-medium text-faint">DSA solved</span>
+            <ArrowUpRight className="h-4 w-4 text-faint transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
           </div>
           <div className="mt-3 flex items-baseline gap-1 tabular-nums">
-            <span className="text-2xl font-semibold text-[#eaf3ea]">{state ? solved : "—"}</span>
-            <span className="text-sm text-[#778b87]">/ {problems.length}</span>
+            <span className="text-2xl font-semibold text-ink">{state ? solved : "—"}</span>
+            <span className="text-sm text-faint">/ {problems.length}</span>
           </div>
-          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#243230]">
-            <div className="h-full rounded-full bg-[#c9f27b] transition-all duration-500" style={{ width: `${percent}%` }} />
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-raised">
+            <div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${percent}%` }} />
           </div>
         </Link>
 
-        <Link href="/ds-course" className="group rounded-2xl border border-[#29363c] bg-[#141e23] p-5 shadow-md shadow-black/15 transition hover:-translate-y-0.5 hover:border-[#526b57] hover:bg-[#172327]">
+        <Link href="/ds-course" className="group rounded-2xl border border-line bg-panel p-5 shadow-md shadow-black/15 transition hover:-translate-y-0.5 hover:border-line-strong hover:bg-panel">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#8fa29f]">DS course</span>
-            <ArrowUpRight className="h-4 w-4 text-[#6b817c] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#c9f27b]" />
+            <span className="text-xs font-medium text-faint">DS course</span>
+            <ArrowUpRight className="h-4 w-4 text-faint transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
           </div>
           <div className="mt-3 flex items-baseline gap-1 tabular-nums">
-            <span className="text-2xl font-semibold text-[#eaf3ea]">{state ? dsDone : "—"}</span>
-            <span className="text-sm text-[#778b87]">/ {dsLessonIds.length}</span>
+            <span className="text-2xl font-semibold text-ink">{state ? dsDone : "—"}</span>
+            <span className="text-sm text-faint">/ {dsLessonIds.length}</span>
           </div>
-          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#243230]">
-            <div className="h-full rounded-full bg-[#c9f27b] transition-all duration-500" style={{ width: `${dsPercent}%` }} />
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-raised">
+            <div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${dsPercent}%` }} />
           </div>
         </Link>
 
-        <Link href="/python-course" className="group rounded-2xl border border-[#29363c] bg-[#141e23] p-5 shadow-md shadow-black/15 transition hover:-translate-y-0.5 hover:border-[#526b57] hover:bg-[#172327]">
+        <Link href="/python-course" className="group rounded-2xl border border-line bg-panel p-5 shadow-md shadow-black/15 transition hover:-translate-y-0.5 hover:border-line-strong hover:bg-panel">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#8fa29f]">Python course</span>
-            <ArrowUpRight className="h-4 w-4 text-[#6b817c] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#c9f27b]" />
+            <span className="text-xs font-medium text-faint">Python course</span>
+            <ArrowUpRight className="h-4 w-4 text-faint transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
           </div>
           <div className="mt-3 flex items-baseline gap-1 tabular-nums">
-            <span className="text-2xl font-semibold text-[#eaf3ea]">{state ? lessonsDone : "—"}</span>
-            <span className="text-sm text-[#778b87]">/ {lessonIds.length}</span>
+            <span className="text-2xl font-semibold text-ink">{state ? lessonsDone : "—"}</span>
+            <span className="text-sm text-faint">/ {lessonIds.length}</span>
           </div>
-          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#243230]">
-            <div className="h-full rounded-full bg-[#c9f27b] transition-all duration-500" style={{ width: `${coursePercent}%` }} />
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-raised">
+            <div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${coursePercent}%` }} />
           </div>
         </Link>
 
-        <Link href="/dsa?view=review" className="group rounded-2xl border border-[#29363c] bg-[#141e23] p-5 shadow-md shadow-black/15 transition hover:-translate-y-0.5 hover:border-[#526b57] hover:bg-[#172327]">
+        <Link href="/dsa?view=review" className="group rounded-2xl border border-line bg-panel p-5 shadow-md shadow-black/15 transition hover:-translate-y-0.5 hover:border-line-strong hover:bg-panel">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#8fa29f]">DSA reviews due</span>
-            <ArrowUpRight className="h-4 w-4 text-[#6b817c] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#c9f27b]" />
+            <span className="text-xs font-medium text-faint">DSA reviews due</span>
+            <ArrowUpRight className="h-4 w-4 text-faint transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
           </div>
-          <p className={`mt-3 text-2xl font-semibold tabular-nums ${reviewsDue ? "text-[#c9f27b]" : "text-[#eaf3ea]"}`}>
+          <p className={`mt-3 text-2xl font-semibold tabular-nums ${reviewsDue ? "text-accent" : "text-ink"}`}>
             {reviewsDue ?? "—"}
           </p>
-          <p className="mt-3 text-xs text-[#7e918d]">{reviewsDue ? "Re-solve from scratch" : "All caught up"}</p>
+          <p className="mt-3 text-xs text-faint">{reviewsDue ? "Re-solve from scratch" : "All caught up"}</p>
         </Link>
 
-        <Link href="/cs-fundamentals" className="group rounded-2xl border border-[#29363c] bg-[#141e23] p-5 shadow-md shadow-black/15 transition hover:-translate-y-0.5 hover:border-[#526b57] hover:bg-[#172327]">
+        <Link href="/cs-fundamentals" className="group rounded-2xl border border-line bg-panel p-5 shadow-md shadow-black/15 transition hover:-translate-y-0.5 hover:border-line-strong hover:bg-panel">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#8fa29f]">Flashcards due</span>
-            <ArrowUpRight className="h-4 w-4 text-[#6b817c] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#c9f27b]" />
+            <span className="text-xs font-medium text-faint">Flashcards due</span>
+            <ArrowUpRight className="h-4 w-4 text-faint transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
           </div>
-          <p className="mt-3 text-2xl font-semibold tabular-nums text-[#eaf3ea]">{due ?? "—"}</p>
-          <p className="mt-3 text-xs text-[#7e918d]">SM-2 active recall</p>
+          <p className="mt-3 text-2xl font-semibold tabular-nums text-ink">{due ?? "—"}</p>
+          <p className="mt-3 text-xs text-faint">Spaced repetition</p>
         </Link>
 
-        <Link href="/grill-me" className="group rounded-2xl border border-[#29363c] bg-[#141e23] p-5 shadow-md shadow-black/15 transition hover:-translate-y-0.5 hover:border-[#526b57] hover:bg-[#172327]">
+        <Link href="/grill-me" className="group rounded-2xl border border-line bg-panel p-5 shadow-md shadow-black/15 transition hover:-translate-y-0.5 hover:border-line-strong hover:bg-panel">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#8fa29f]">STAR stories</span>
-            <ArrowUpRight className="h-4 w-4 text-[#6b817c] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#c9f27b]" />
+            <span className="text-xs font-medium text-faint">STAR stories</span>
+            <ArrowUpRight className="h-4 w-4 text-faint transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
           </div>
-          <p className="mt-3 text-2xl font-semibold tabular-nums text-[#eaf3ea]">{state?.starStories.length ?? "—"}</p>
-          <p className="mt-3 text-xs text-[#7e918d]">Ready for senior grill</p>
+          <p className="mt-3 text-2xl font-semibold tabular-nums text-ink">{state?.starStories.length ?? "—"}</p>
+          <p className="mt-3 text-xs text-faint">For behavioral rounds</p>
         </Link>
       </div>
 
       {/* 4+ YoE Weak Patterns + 12-Week Activity Heatmap */}
       <div className="mt-6 grid gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <section className="rounded-2xl border border-[#29363c] bg-[#141e23] p-5 shadow-md shadow-black/15">
+        <section className="rounded-2xl border border-line bg-panel p-5 shadow-md shadow-black/15">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-[#94b59c]">
-                <Target className="h-3.5 w-3.5 text-[#c9f27b]" /> HIGHEST-LEVERAGE FOCUS (4+ YOE)
+              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.15em] text-subtle">
+                <Target className="h-3.5 w-3.5 text-accent" /> Focus next
               </p>
-              <h2 className="mt-1 text-base font-semibold text-[#eff5ef]">Patterns needing the most reps</h2>
+              <h2 className="mt-1 text-base font-semibold text-ink">Patterns needing the most reps</h2>
             </div>
-            <Link href="/dsa?view=patterns" className="text-xs font-semibold text-[#c9f27b] hover:underline">
+            <Link href="/dsa?view=patterns" className="text-xs font-semibold text-accent hover:underline">
               Open Pattern Lab →
             </Link>
           </div>
@@ -298,20 +247,20 @@ export function Dashboard({ catalog }: { catalog: DashboardCatalog }) {
               <Link
                 key={item.category}
                 href={`/dsa?topic=${encodeURIComponent(item.category)}`}
-                className="group flex flex-col justify-between gap-2.5 rounded-xl border border-[#263536] bg-[#10181d] px-3.5 py-3 transition hover:border-[#5c7d5e] hover:bg-[#152124]"
+                className="group flex flex-col justify-between gap-2.5 rounded-xl border border-line bg-sunken px-3.5 py-3 transition hover:border-line-accent hover:bg-panel"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-[#e6f0e9] group-hover:text-[#c9f27b]">{item.category}</p>
-                    <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#7e958b]">
+                    <p className="truncate text-sm font-medium text-ink group-hover:text-accent">{item.category}</p>
+                    <p className="mt-0.5 font-mono text-xs tabular-nums text-faint">
                       {item.done}/{item.total} solved
                     </p>
                   </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[#6e847b] transition group-hover:translate-x-0.5 group-hover:text-[#c9f27b]" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-faint transition group-hover:translate-x-0.5 group-hover:text-accent" />
                 </div>
-                <div className="h-1 overflow-hidden rounded-full bg-[#1e2c2f]">
+                <div className="h-1 overflow-hidden rounded-full bg-raised">
                   <div
-                    className="h-full rounded-full bg-[#c9f27b]"
+                    className="h-full rounded-full bg-accent"
                     style={{ width: `${Math.round(item.ratio * 100)}%` }}
                   />
                 </div>
@@ -320,20 +269,20 @@ export function Dashboard({ catalog }: { catalog: DashboardCatalog }) {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[#29363c] bg-[#141e23] p-5 shadow-md shadow-black/15">
+        <section className="rounded-2xl border border-line bg-panel p-5 shadow-md shadow-black/15">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-[#94b59c]">
-                <Flame className="h-3.5 w-3.5 text-[#c9f27b]" /> CONSISTENCY
+              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.15em] text-subtle">
+                <Flame className="h-3.5 w-3.5 text-accent" /> CONSISTENCY
               </p>
-              <h2 className="mt-1 text-base font-semibold text-[#eff5ef]">Last 12 weeks</h2>
+              <h2 className="mt-1 text-base font-semibold text-ink">Last 12 weeks</h2>
             </div>
-            <span className="rounded-md bg-[#10181d] px-2 py-1 font-mono text-xs tabular-nums text-[#9cb0a7]">
+            <span className="rounded-md bg-sunken px-2 py-1 font-mono text-xs tabular-nums text-subtle">
               {activeLast84} active {activeLast84 === 1 ? "day" : "days"}
             </span>
           </div>
           <div className="mt-4 flex items-stretch gap-2">
-            <div className="grid grid-rows-7 gap-1.5 py-0.5 font-mono text-[9px] text-[#607670]" aria-hidden="true">
+            <div className="grid grid-rows-7 gap-1.5 py-0.5 font-mono text-xs text-faint" aria-hidden="true">
               <span></span>
               <span>M</span>
               <span></span>
@@ -354,20 +303,20 @@ export function Dashboard({ catalog }: { catalog: DashboardCatalog }) {
                     title={`${day.label}${isToday ? " (Today)" : ""}${day.active ? " · practiced" : ""}`}
                     className={`aspect-square rounded-[4px] border transition ${
                       day.active
-                        ? "border-[#94cf62] bg-[#c9f27b] shadow-[0_0_8px_rgba(201,242,123,0.22)]"
-                        : "border-[#223034] bg-[#0e161a] hover:border-[#394e52]"
-                    } ${isToday ? "ring-1 ring-[#c9f27b]/70 ring-offset-1 ring-offset-[#141e23]" : ""}`}
+                        ? "border-line-accent bg-accent shadow-[0_0_8px_rgba(201,242,123,0.22)]"
+                        : "border-line bg-sunken hover:border-line-strong"
+                    } ${isToday ? "ring-1 ring-accent/70 ring-offset-1 ring-offset-[#141e23]" : ""}`}
                   />
                 );
               })}
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7c9289]">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-faint">
             <span>Solves, lessons, flashcards &amp; STAR reps mark today active.</span>
             <span className="inline-flex items-center gap-1.5">
               <span>Idle</span>
-              <span className="h-2.5 w-2.5 rounded-[3px] border border-[#223034] bg-[#0e161a]" />
-              <span className="h-2.5 w-2.5 rounded-[3px] border border-[#94cf62] bg-[#c9f27b]" />
+              <span className="h-2.5 w-2.5 rounded-[3px] border border-line bg-sunken" />
+              <span className="h-2.5 w-2.5 rounded-[3px] border border-line-accent bg-accent" />
               <span>Active</span>
             </span>
           </div>
@@ -378,11 +327,11 @@ export function Dashboard({ catalog }: { catalog: DashboardCatalog }) {
       <section className="mt-10">
         <div className="mb-4 flex items-end justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold tracking-[0.15em] text-[#94b59c]">YOUR LEARNING</p>
-            <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-[#eff5ef]">Pick up where you left off</h2>
-            <p className="mt-1 text-sm text-[#819590]">Choose an area or press Ctrl/Cmd+K to jump anywhere.</p>
+            <p className="text-xs font-bold tracking-[0.15em] text-subtle">YOUR LEARNING</p>
+            <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-ink">Pick up where you left off</h2>
+            <p className="mt-1 text-sm text-faint">Choose an area or press Ctrl/Cmd+K to jump anywhere.</p>
           </div>
-          <span className="hidden text-xs text-[#6f8580] sm:block">{areas.length} learning areas</span>
+          <span className="hidden text-xs text-faint sm:block">{areas.length} learning areas</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {areas.map((area) => {
@@ -391,19 +340,19 @@ export function Dashboard({ catalog }: { catalog: DashboardCatalog }) {
               <Link
                 key={area.href}
                 href={area.href}
-                className="group flex min-h-[162px] flex-col rounded-2xl border border-[#29363c] bg-[#141e23] p-5 transition hover:-translate-y-0.5 hover:border-[#627d63] hover:bg-[#192821]"
+                className="group flex min-h-[162px] flex-col rounded-2xl border border-line bg-panel p-5 transition hover:-translate-y-0.5 hover:border-line-accent hover:bg-tint"
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#293a31] text-[#c4eaa3]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-tint-strong text-accent-soft">
                     <Icon className="h-[18px] w-[18px]" />
                   </div>
-                  <span className="font-mono text-xs text-[#60776e]">{area.number}</span>
+                  <span className="font-mono text-xs text-faint">{area.number}</span>
                 </div>
-                <h3 className="mt-4 text-sm font-semibold text-[#e5efe6]">{area.title}</h3>
-                <p className="mt-1.5 text-xs leading-5 text-[#8da29b]">{area.description}</p>
+                <h3 className="mt-4 text-sm font-semibold text-ink">{area.title}</h3>
+                <p className="mt-1.5 text-xs leading-5 text-faint">{area.description}</p>
                 <div className="mt-auto flex items-center justify-between pt-4">
-                  <span className="text-[10px] font-bold tracking-wider text-[#758f7e]">{area.label}</span>
-                  <ArrowRight className="h-4 w-4 text-[#7e9687] transition group-hover:translate-x-1 group-hover:text-[#c9f27b]" />
+                  <span className="text-xs font-bold tracking-wider text-faint">{area.label}</span>
+                  <ArrowRight className="h-4 w-4 text-faint transition group-hover:translate-x-1 group-hover:text-accent" />
                 </div>
               </Link>
             );
@@ -412,22 +361,22 @@ export function Dashboard({ catalog }: { catalog: DashboardCatalog }) {
       </section>
 
       {/* Collapsible Roadmap */}
-      <details className="group mt-8 overflow-hidden rounded-2xl border border-[#29363c] bg-[#141e23]">
+      <details className="group mt-8 overflow-hidden rounded-2xl border border-line bg-panel">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 marker:content-none">
           <span className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#293a31] text-[#c9f27b]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-tint-strong text-accent">
               <CalendarDays className="h-4 w-4" />
             </span>
             <span>
-              <span className="block text-sm font-semibold text-[#e5efe6]">
+              <span className="block text-sm font-semibold text-ink">
                 {roadmap ? `Your ${roadmap.weeks}-week roadmap` : "Your roadmap"}
               </span>
-              <span className="mt-1 block text-xs text-[#82978e]">
+              <span className="mt-1 block text-xs text-faint">
                 {roadmap
                   ? currentBlock
                     ? (
                       <>
-                        Now: <span className="text-[#c9e9a8]">{currentBlock.topic}</span> · until {shortDate(currentBlock.end)}
+                        Now: <span className="text-accent-soft">{currentBlock.topic}</span> · until {shortDate(currentBlock.end)}
                       </>
                     )
                     : roadmap.blocks.every((block) => block.state === "done")
@@ -437,12 +386,12 @@ export function Dashboard({ catalog }: { catalog: DashboardCatalog }) {
               </span>
             </span>
           </span>
-          <ChevronDown className="h-4 w-4 text-[#82978e] transition group-open:rotate-180" />
+          <ChevronDown className="h-4 w-4 text-faint transition group-open:rotate-180" />
         </summary>
-        <div className="border-t border-[#29363c] px-5 pb-4">
+        <div className="border-t border-line px-5 pb-4">
           {roadmap ? (
             <>
-              <p className="pt-4 text-xs leading-5 text-[#82978e]">
+              <p className="pt-4 text-xs leading-5 text-faint">
                 Paced from {shortDate(roadmap.start)} to your target on{" "}
                 {roadmap.target.toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric" })}. Dates adjust if your target changes.
               </p>
@@ -451,31 +400,31 @@ export function Dashboard({ catalog }: { catalog: DashboardCatalog }) {
                   key={block.topic}
                   href={block.href}
                   aria-current={block.state === "current" ? "step" : undefined}
-                  className={`grid gap-1 border-b border-[#29363c] py-4 last:border-0 sm:grid-cols-[90px_minmax(0,1fr)_130px] sm:items-center ${
-                    block.state === "current" ? "-mx-5 bg-[#1b2a20] px-5" : ""
+                  className={`grid gap-1 border-b border-line py-4 last:border-0 sm:grid-cols-[90px_minmax(0,1fr)_130px] sm:items-center ${
+                    block.state === "current" ? "-mx-5 bg-tint px-5" : ""
                   } ${block.state === "done" ? "opacity-60" : ""}`}
                 >
-                  <span className="flex items-center gap-1.5 font-mono text-xs text-[#b5d89c]">
+                  <span className="flex items-center gap-1.5 font-mono text-xs text-accent-soft">
                     {block.state === "done" ? <CheckCircle2 className="h-3.5 w-3.5" /> : null}STEP{" "}
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <div>
-                    <p className="flex items-center gap-2 text-sm font-medium text-[#dbe6dc]">
+                    <p className="flex items-center gap-2 text-sm font-medium text-body">
                       {block.topic}
                       {block.state === "current" && (
-                        <span className="rounded-full bg-[#c9f27b] px-2 py-0.5 text-[10px] font-bold text-[#172418]">NOW</span>
+                        <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">NOW</span>
                       )}
                     </p>
-                    <p className="mt-0.5 text-xs text-[#82978e]">{block.detail}</p>
+                    <p className="mt-0.5 text-xs text-faint">{block.detail}</p>
                   </div>
-                  <span className="text-xs text-[#748b80] sm:text-right">
+                  <span className="text-xs text-faint sm:text-right">
                     {shortDate(block.start)} – {shortDate(block.end)}
                   </span>
                 </Link>
               ))}
             </>
           ) : (
-            <p className="py-4 text-sm text-[#82978e]">Loading your plan…</p>
+            <p className="py-4 text-sm text-faint">Loading your plan…</p>
           )}
         </div>
       </details>

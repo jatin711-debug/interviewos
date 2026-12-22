@@ -85,7 +85,7 @@ const GRAMMARS: Record<HighlightLanguage, Record<string, Rule[]>> = { python: PY
 
 // Matches interviewos-dark Monaco theme rules: longest dot-separated prefix picks the colour.
 const THEME: Record<string, string> = {
-  "": "#e2ece6", invalid: "#fb7185", comment: "#647f76", number: "#c9f27b", "number.hex": "#86efac", annotation: "#f59e0b",
+  "": "#e2ece6", invalid: "#fb7185", comment: "#809a91", number: "#c9f27b", "number.hex": "#86efac", annotation: "#f59e0b",
   delimiter: "#9fb5ac", tag: "#86efac", string: "#f2b880", keyword: "#7dd3fc", "keyword.flow": "#93c5fd",
 };
 function themeColor(token: string): string {

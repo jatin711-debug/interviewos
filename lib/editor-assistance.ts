@@ -23,7 +23,7 @@ export function configureEditorAssistance(monaco: Monaco) {
     inherit: true,
     rules: [
       { token: "", foreground: "e2ece6", background: "0d1419" },
-      { token: "comment", foreground: "647f76", fontStyle: "italic" },
+      { token: "comment", foreground: "809a91", fontStyle: "italic" },
       { token: "keyword", foreground: "7dd3fc" },
       { token: "keyword.flow", foreground: "93c5fd" },
       { token: "string", foreground: "f2b880" },

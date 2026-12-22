@@ -17,7 +17,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "InterviewOS | Technical interview prep",
+  title: { default: "InterviewOS | Technical interview prep", template: "%s | InterviewOS" },
   description:
     "An end-to-end technical interview preparation platform: Python, data structures & algorithms, pattern recognition, system design, databases and behavioral prep.",
 };
@@ -33,7 +33,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: UI_PREFS_SCRIPT }} />
       </head>
-      <body className="min-h-screen bg-[#0c1217] font-sans text-slate-100 antialiased flex flex-col md:block">
+      <body className="min-h-screen bg-sunken font-sans text-ink antialiased flex flex-col md:block">
         <Sidebar />
         <main className="min-w-0 flex-1 min-h-screen overflow-y-auto md:ml-[var(--sidebar-w)] md:transition-[margin-left] md:duration-200">
           {children}

@@ -28,7 +28,7 @@ const TONE: Record<Tone, { cell: string; fill: string; stroke: string; text: str
 };
 const EDGE: Record<Tone, string> = { ...Object.fromEntries(Object.entries(TONE).map(([key, value]) => [key, value.stroke])) as Record<Tone, string>, default: "#4f6b6b", muted: "#25322f" };
 const tone = (value?: Tone) => TONE[value ?? "default"];
-const label = "mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#8da99a]";
+const label = "mb-2 text-xs font-semibold uppercase tracking-wide text-subtle";
 /** Tones that deserve a little "pop" when a cell takes them on. */
 const LOUD = new Set<Tone | undefined>(["active", "new", "found", "removed"]);
 const colourTransition = "transition-colors duration-300";
@@ -85,7 +85,7 @@ function Pop({ value, tone: t, children }: { value: unknown; tone?: Tone; childr
 const W = 48;
 function ArrayView({ panel }: { panel: ArrayPanel }) {
   const { items, tones = {}, markers = [], ranges = [], indices = true, bars, ids } = panel;
-  if (!items.length) return <p className="dsviz-fade rounded-lg border border-dashed border-[#34463e] px-4 py-3 text-sm text-[#7f958b]">{panel.empty ?? "empty"}</p>;
+  if (!items.length) return <p className="dsviz-fade rounded-lg border border-dashed border-line-strong px-4 py-3 text-sm text-faint">{panel.empty ?? "empty"}</p>;
   const max = Math.max(1, ...items.map(item => (typeof item === "number" ? Math.abs(item) : 0)));
   // With ids, every cell is absolutely positioned and keyed by id, so it slides when its index changes.
   const keyed = ids && ids.length === items.length && new Set(ids).size === ids.length;
@@ -93,12 +93,12 @@ function ArrayView({ panel }: { panel: ArrayPanel }) {
   const sorted = keyed ? [...order].sort((a, b) => String(a.key).localeCompare(String(b.key))) : order; // stable DOM order => no remounts
   return <div className="overflow-x-auto pb-1">
     <div className="relative inline-block" style={{ minWidth: items.length * W }}>
-      {ranges.length > 0 && <div className="relative mb-1" style={{ height: ranges.length * 18 }}>{ranges.map((range, i) => range.to >= range.from && <div key={i} className="dsviz-move absolute flex items-end" style={{ left: range.from * W + 4, width: (range.to - range.from + 1) * W - 8, top: i * 18, height: 16, transition: "left .45s, width .45s" }}><div className="h-2 w-full rounded-t border-x-2 border-t-2" style={{ borderColor: tone(range.tone ?? "compare").stroke }} />{range.label && <span className="absolute -top-0.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#141e23] px-1 text-[10px] font-semibold" style={{ color: tone(range.tone ?? "compare").stroke }}>{range.label}</span>}</div>)}</div>}
+      {ranges.length > 0 && <div className="relative mb-1" style={{ height: ranges.length * 18 }}>{ranges.map((range, i) => range.to >= range.from && <div key={i} className="dsviz-move absolute flex items-end" style={{ left: range.from * W + 4, width: (range.to - range.from + 1) * W - 8, top: i * 18, height: 16, transition: "left .45s, width .45s" }}><div className="h-2 w-full rounded-t border-x-2 border-t-2" style={{ borderColor: tone(range.tone ?? "compare").stroke }} />{range.label && <span className="absolute -top-0.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-panel px-1 text-xs font-semibold" style={{ color: tone(range.tone ?? "compare").stroke }}>{range.label}</span>}</div>)}</div>}
       {bars && <div className="relative" style={{ height: 120, width: items.length * W }}>{sorted.map(({ item, i, key }) => <div key={key} className="dsviz-move absolute bottom-0 flex justify-center" style={{ left: i * W, width: W }}><div className={`w-8 rounded-t border transition-all duration-300 ${tone(tones[i]).cell}`} style={{ height: typeof item === "number" ? 8 + (Math.abs(item) / max) * 108 : 8 }} /></div>)}</div>}
       <div className="relative h-11" style={{ width: items.length * W }}>{sorted.map(({ item, i, key }) => <div key={key} className={`${keyed ? "dsviz-move" : ""} absolute top-0 px-[2px]`} style={{ left: i * W, width: W, zIndex: LOUD.has(tones[i]) ? 2 : 1 }}><div className={`flex h-11 items-center justify-center rounded-md border-2 font-mono text-sm font-semibold ${colourTransition} ${tone(tones[i]).cell}`}><Pop value={item} tone={tones[i]}>{item === null ? "" : String(item)}</Pop></div></div>)}</div>
-      {indices && <div className="flex">{items.map((_, i) => <div key={i} className="pt-1 text-center font-mono text-[10px] text-[#6c8379]" style={{ width: W }}>{i}</div>)}</div>}
-      {markers.length > 0 && <div className="relative h-8" style={{ width: items.length * W }}>{markers.filter(marker => marker.at >= 0 && marker.at < items.length).map(marker => { const stack = markers.filter((other, j) => other.at === marker.at && j < markers.indexOf(marker)).length; return <div key={marker.label} className="dsviz-move absolute flex flex-col items-center" style={{ left: marker.at * W, width: W, top: stack * 13 }}>{stack === 0 && <span className="text-xs leading-none" style={{ color: marker.tone ? tone(marker.tone).stroke : "#c9f27b" }}>▲</span>}<span className="whitespace-nowrap font-mono text-[11px] font-semibold leading-[13px]" style={{ color: marker.tone ? tone(marker.tone).stroke : "#c9f27b" }}>{marker.label}</span></div>; })}</div>}
-      {markers.some(marker => marker.at >= items.length || marker.at < 0) && <p className="mt-1 font-mono text-[11px] text-[#9fb5aa]">{markers.filter(marker => marker.at >= items.length || marker.at < 0).map(marker => `${marker.label} = ${marker.at} (outside)`).join(" · ")}</p>}
+      {indices && <div className="flex">{items.map((_, i) => <div key={i} className="pt-1 text-center font-mono text-xs text-faint" style={{ width: W }}>{i}</div>)}</div>}
+      {markers.length > 0 && <div className="relative h-8" style={{ width: items.length * W }}>{markers.filter(marker => marker.at >= 0 && marker.at < items.length).map(marker => { const stack = markers.filter((other, j) => other.at === marker.at && j < markers.indexOf(marker)).length; return <div key={marker.label} className="dsviz-move absolute flex flex-col items-center" style={{ left: marker.at * W, width: W, top: stack * 13 }}>{stack === 0 && <span className="text-xs leading-none" style={{ color: marker.tone ? tone(marker.tone).stroke : "#c9f27b" }}>▲</span>}<span className="whitespace-nowrap font-mono text-xs font-semibold leading-[13px]" style={{ color: marker.tone ? tone(marker.tone).stroke : "#c9f27b" }}>{marker.label}</span></div>; })}</div>}
+      {markers.some(marker => marker.at >= items.length || marker.at < 0) && <p className="mt-1 font-mono text-xs text-subtle">{markers.filter(marker => marker.at >= items.length || marker.at < 0).map(marker => `${marker.label} = ${marker.at} (outside)`).join(" · ")}</p>}
     </div>
   </div>;
 }
@@ -106,16 +106,16 @@ function ArrayView({ panel }: { panel: ArrayPanel }) {
 function StackView({ panel }: { panel: StackPanel }) {
   const { items, tones = {} } = panel;
   return <div className="inline-flex flex-col items-stretch">
-    {!items.length && <p className="dsviz-fade rounded-lg border border-dashed border-[#34463e] px-6 py-3 text-sm text-[#7f958b]">{panel.empty ?? "empty"}</p>}
+    {!items.length && <p className="dsviz-fade rounded-lg border border-dashed border-line-strong px-6 py-3 text-sm text-faint">{panel.empty ?? "empty"}</p>}
     {/* Keyed by position from the bottom: a push mounts a new top element, which drops in. */}
-    {items.map((item, i) => [item, i] as const).reverse().map(([item, i], position) => <div key={i} className="dsviz-enter flex items-center gap-2"><div className={`min-w-[96px] rounded-md border-2 px-3 py-1.5 text-center font-mono text-sm font-semibold ${colourTransition} ${tone(tones[i]).cell}`}><Pop value={item} tone={tones[i]}>{String(item)}</Pop></div><span className="w-12 text-[11px] font-semibold text-[#c9f27b]">{position === 0 ? "← top" : ""}</span></div>)}
-    {items.length > 0 && <div className="mt-1 h-1 w-[96px] rounded bg-[#4a6466]" />}
+    {items.map((item, i) => [item, i] as const).reverse().map(([item, i], position) => <div key={i} className="dsviz-enter flex items-center gap-2"><div className={`min-w-[96px] rounded-md border-2 px-3 py-1.5 text-center font-mono text-sm font-semibold ${colourTransition} ${tone(tones[i]).cell}`}><Pop value={item} tone={tones[i]}>{String(item)}</Pop></div><span className="w-12 text-xs font-semibold text-accent">{position === 0 ? "← top" : ""}</span></div>)}
+    {items.length > 0 && <div className="mt-1 h-1 w-[96px] rounded bg-line-strong" />}
   </div>;
 }
 
 function LinkedView({ panel }: { panel: LinkedPanel }) {
   const { nodes, doubly, markers = [], showNone = true } = panel;
-  if (!nodes.length) return <span className="dsviz-fade inline-block rounded-md border border-dashed border-[#34463e] px-3 py-2 font-mono text-sm text-[#7f958b]">None (empty list)</span>;
+  if (!nodes.length) return <span className="dsviz-fade inline-block rounded-md border border-dashed border-line-strong px-3 py-2 font-mono text-sm text-faint">None (empty list)</span>;
   // Fixed-width slots so nodes with ids can slide between them.
   const node = Math.max(48, ...nodes.map(n => n.label.length * 9 + 22));
   const gap = 30, slot = node + gap;
@@ -124,13 +124,13 @@ function LinkedView({ panel }: { panel: LinkedPanel }) {
   const sorted = keyed ? [...order].sort((a, b) => a.key.localeCompare(b.key)) : order;
   const width = nodes.length * slot + (showNone ? 40 : 0);
   return <div className="overflow-x-auto pb-1"><div className="relative" style={{ width, height: 44 + 16 + (markers.length ? 16 : 0) }}>
-    {nodes.map((_, i) => (i < nodes.length - 1 || showNone) && <span key={`arrow${i}`} className="absolute flex h-11 items-center justify-center text-lg text-[#7fa494]" style={{ left: i * slot + node, width: gap }}>{doubly && i < nodes.length - 1 ? "⇄" : "→"}</span>)}
-    {showNone && <span className="absolute flex h-11 items-center font-mono text-xs text-[#6c8379]" style={{ left: nodes.length * slot }}>None</span>}
+    {nodes.map((_, i) => (i < nodes.length - 1 || showNone) && <span key={`arrow${i}`} className="absolute flex h-11 items-center justify-center text-lg text-faint" style={{ left: i * slot + node, width: gap }}>{doubly && i < nodes.length - 1 ? "⇄" : "→"}</span>)}
+    {showNone && <span className="absolute flex h-11 items-center font-mono text-xs text-faint" style={{ left: nodes.length * slot }}>None</span>}
     {sorted.map(({ n, i, key }) => <div key={key} className={`${keyed ? "dsviz-move" : ""} absolute top-0 flex flex-col items-center`} style={{ left: i * slot, width: node, zIndex: LOUD.has(n.tone) ? 2 : 1 }}>
       <div className={`flex h-11 w-full items-center justify-center rounded-md border-2 px-1 font-mono text-sm font-semibold ${colourTransition} ${tone(n.tone).cell}`}><Pop value={n.label} tone={n.tone}>{n.label}</Pop></div>
-      {n.sub && <span className="mt-0.5 font-mono text-[10px] text-[#8da99a]">{n.sub}</span>}
+      {n.sub && <span className="mt-0.5 font-mono text-xs text-subtle">{n.sub}</span>}
     </div>)}
-    {markers.filter(m => m.at >= 0 && m.at < nodes.length).map(marker => { const above = markers.filter(other => other.at === marker.at && markers.indexOf(other) < markers.indexOf(marker)).length; return <span key={marker.label} className="dsviz-move absolute whitespace-nowrap text-center font-mono text-[11px] font-semibold" style={{ left: marker.at * slot, width: node, top: 48 + (nodes[marker.at]?.sub ? 14 : 0) + above * 13, color: marker.tone ? tone(marker.tone).stroke : "#c9f27b" }}>▲ {marker.label}</span>; })}
+    {markers.filter(m => m.at >= 0 && m.at < nodes.length).map(marker => { const above = markers.filter(other => other.at === marker.at && markers.indexOf(other) < markers.indexOf(marker)).length; return <span key={marker.label} className="dsviz-move absolute whitespace-nowrap text-center font-mono text-xs font-semibold" style={{ left: marker.at * slot, width: node, top: 48 + (nodes[marker.at]?.sub ? 14 : 0) + above * 13, color: marker.tone ? tone(marker.tone).stroke : "#c9f27b" }}>▲ {marker.label}</span>; })}
   </div></div>;
 }
 
@@ -139,8 +139,8 @@ function BucketsView({ panel }: { panel: BucketsPanel }) {
   if (mode === "slots") return <ArrayView panel={{ type: "array", items: buckets.map(bucket => bucket[0]?.label ?? null), tones: Object.fromEntries(buckets.map((bucket, i) => [i, tones[i] ?? bucket[0]?.tone ?? (bucket.length ? "default" : "muted")])) }} />;
   return <div className="space-y-1.5">{buckets.map((bucket, i) => <div key={i} className="flex items-center gap-1.5">
     <div className={`flex h-9 w-14 shrink-0 items-center justify-center rounded-md border-2 font-mono text-xs font-semibold ${colourTransition} ${tone(tones[i]).cell}`}>[{i}]</div>
-    {bucket.map(entry => <Fragment key={entry.label}><span className="dsviz-fade text-[#7fa494]">→</span><div className={`dsviz-enter flex h-9 items-center rounded-md border-2 px-2.5 font-mono text-xs font-semibold ${colourTransition} ${tone(entry.tone).cell}`}><Pop value={entry.label} tone={entry.tone}>{entry.label}</Pop></div></Fragment>)}
-    {!bucket.length && <span className="font-mono text-[11px] text-[#5d6f6a]">empty</span>}
+    {bucket.map(entry => <Fragment key={entry.label}><span className="dsviz-fade text-faint">→</span><div className={`dsviz-enter flex h-9 items-center rounded-md border-2 px-2.5 font-mono text-xs font-semibold ${colourTransition} ${tone(entry.tone).cell}`}><Pop value={entry.label} tone={entry.tone}>{entry.label}</Pop></div></Fragment>)}
+    {!bucket.length && <span className="font-mono text-xs text-faint">empty</span>}
   </div>)}</div>;
 }
 
@@ -187,7 +187,7 @@ function TreeView({ panel }: { panel: TreePanel }) {
   const placed = useMemo(() => (root ? layoutTree(root, binary) : []), [root, binary]);
   const targets = useMemo(() => Object.fromEntries(placed.map(p => [p.id, { x: p.x * DX + PAD, y: p.y * DY + PAD }])), [placed]);
   const pos = useTween(targets);
-  if (!root) return <p className="dsviz-fade rounded-lg border border-dashed border-[#34463e] px-4 py-3 text-sm text-[#7f958b]">{panel.empty ?? "empty tree (root is None)"}</p>;
+  if (!root) return <p className="dsviz-fade rounded-lg border border-dashed border-line-strong px-4 py-3 text-sm text-faint">{panel.empty ?? "empty tree (root is None)"}</p>;
   const all = Object.values(pos);
   const width = Math.max(80, ...all.map(p => p.x + PAD));
   const height = Math.max(...all.map(p => p.y + PAD + 14));
@@ -238,17 +238,17 @@ function GraphView({ panel }: { panel: GraphPanel }) {
 function GridView({ panel }: { panel: GridPanel }) {
   const { cells, tones = {}, rowLabels, colLabels } = panel;
   return <div className="overflow-x-auto"><table className="border-separate border-spacing-[3px] font-mono text-xs">
-    {colLabels && <thead><tr>{rowLabels && <th />}{colLabels.map((name, c) => <th key={c} className="px-1 pb-1 text-center font-semibold text-[#8da99a]">{name}</th>)}</tr></thead>}
-    <tbody>{cells.map((row, r) => <tr key={r}>{rowLabels && <th className="whitespace-nowrap pr-2 text-right font-semibold text-[#8da99a]">{rowLabels[r]}</th>}{row.map((cell, c) => { const t = tones[`${r},${c}`]; return <td key={c} className={`h-9 min-w-[38px] rounded-md border-2 px-1.5 text-center font-semibold ${colourTransition} ${tone(t).cell}`}><Pop value={cell} tone={t}>{cell === null ? "" : String(cell)}</Pop></td>; })}</tr>)}</tbody>
+    {colLabels && <thead><tr>{rowLabels && <th />}{colLabels.map((name, c) => <th key={c} className="px-1 pb-1 text-center font-semibold text-subtle">{name}</th>)}</tr></thead>}
+    <tbody>{cells.map((row, r) => <tr key={r}>{rowLabels && <th className="whitespace-nowrap pr-2 text-right font-semibold text-subtle">{rowLabels[r]}</th>}{row.map((cell, c) => { const t = tones[`${r},${c}`]; return <td key={c} className={`h-9 min-w-[38px] rounded-md border-2 px-1.5 text-center font-semibold ${colourTransition} ${tone(t).cell}`}><Pop value={cell} tone={t}>{cell === null ? "" : String(cell)}</Pop></td>; })}</tr>)}</tbody>
   </table></div>;
 }
 
 function VarsView({ panel }: { panel: VarsPanel }) {
-  return <div className="flex flex-wrap gap-2">{Object.entries(panel.values).map(([name, value]) => <span key={name} className="rounded-md border border-[#34463e] bg-[#0f191b] px-2.5 py-1 font-mono text-xs text-[#bcd0c4]"><span className="text-[#8db8d6]">{name}</span> = <span key={String(value)} className="dsviz-pop inline-block font-semibold text-[#e9f5d8]">{value === null ? "None" : String(value)}</span></span>)}</div>;
+  return <div className="flex flex-wrap gap-2">{Object.entries(panel.values).map(([name, value]) => <span key={name} className="rounded-md border border-line-strong bg-sunken px-2.5 py-1 font-mono text-xs text-body"><span className="text-info">{name}</span> = <span key={String(value)} className="dsviz-pop inline-block font-semibold text-ink">{value === null ? "None" : String(value)}</span></span>)}</div>;
 }
 
 function TextView({ panel }: { panel: TextPanel }) {
-  return <div className={`rounded-lg border border-[#2b3c37] bg-[#0e1718] px-3 py-2 text-xs leading-6 text-[#c7d8ce] ${panel.mono === false ? "" : "font-mono"}`}>{panel.lines.length ? panel.lines.map((line, i) => <div key={`${i}:${line}`} className="dsviz-fade whitespace-pre-wrap">{line}</div>) : <span className="text-[#6c8379]">(nothing yet)</span>}</div>;
+  return <div className={`rounded-lg border border-line bg-sunken px-3 py-2 text-xs leading-6 text-body ${panel.mono === false ? "" : "font-mono"}`}>{panel.lines.length ? panel.lines.map((line, i) => <div key={`${i}:${line}`} className="dsviz-fade whitespace-pre-wrap">{line}</div>) : <span className="text-faint">(nothing yet)</span>}</div>;
 }
 
 export function PanelView({ panel }: { panel: Panel }) {
@@ -313,25 +313,25 @@ export function Visualizer({ visuals }: { visuals: Visual[] }) {
     else if (event.key === "ArrowLeft") { event.preventDefault(); go(index - 1); }
     else if (event.key === " ") { event.preventDefault(); if (index >= steps.length - 1) setIndex(0); setPlaying(value => !value); }
   }
-  const button = "inline-flex items-center gap-1.5 rounded-lg border border-[#394d42] px-3 py-2 text-xs font-medium text-[#c2d3c5] hover:bg-[#22332b] disabled:opacity-35";
-  return <section className="overflow-hidden rounded-2xl border border-[#35483b] bg-[#141e23]" aria-label="Step-by-step visualization" tabIndex={0} onKeyDown={onKey}>
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#293c35] px-5 py-4">
-      <div><h3 className="flex items-center gap-2 text-sm font-semibold text-[#e2eee4]"><Eye className="h-4 w-4 text-[#c9f27b]" />Watch it work, step by step</h3><p className="mt-0.5 text-xs text-[#879b94]">Use the buttons or ← → keys. Space plays and pauses.</p></div>
-      {visuals.length > 1 && <div role="tablist" className="flex flex-wrap gap-1.5">{visuals.map((item, i) => <button key={item.title} role="tab" aria-selected={i === tab} onClick={() => choose(i)} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${i === tab ? "bg-[#c9f27b] text-[#172418]" : "border border-[#394d42] text-[#c2d3c5] hover:bg-[#22332b]"}`}>{item.title}</button>)}</div>}
+  const button = "inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3 py-2 text-xs font-medium text-body hover:bg-tint-strong disabled:opacity-35";
+  return <section className="overflow-hidden rounded-2xl border border-line-strong bg-panel" aria-label="Step-by-step visualization" tabIndex={0} onKeyDown={onKey}>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+      <div><h3 className="flex items-center gap-2 text-sm font-semibold text-ink"><Eye className="h-4 w-4 text-accent" />Watch it work, step by step</h3><p className="mt-0.5 text-xs text-faint">Use the buttons or ← → keys. Space plays and pauses.</p></div>
+      {visuals.length > 1 && <div role="tablist" className="flex flex-wrap gap-1.5">{visuals.map((item, i) => <button key={item.title} role="tab" aria-selected={i === tab} onClick={() => choose(i)} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${i === tab ? "bg-accent text-accent-ink" : "border border-line-strong text-body hover:bg-tint-strong"}`}>{item.title}</button>)}</div>}
     </div>
-    {visual.intro && <p className="border-b border-[#293c35] bg-[#17241e] px-5 py-3 text-sm leading-6 text-[#b4c6b7]">{visual.intro}</p>}
+    {visual.intro && <p className="border-b border-line bg-tint px-5 py-3 text-sm leading-6 text-body">{visual.intro}</p>}
     <div className="px-5 pt-4">
-      <div className="flex items-start gap-3 rounded-xl border border-[#3d5a3f] bg-[#1a2921] p-4"><span className="mt-0.5 shrink-0 rounded-md bg-[#c9f27b] px-2 py-0.5 font-mono text-[11px] font-bold text-[#172418]">{index + 1}/{steps.length}</span><p key={`${tab}-${index}`} aria-live="polite" className="dsviz-fade text-[15px] leading-7 text-[#e3eee4]">{step.caption}</p></div>
+      <div className="flex items-start gap-3 rounded-xl border border-line-strong bg-tint p-4"><span className="mt-0.5 shrink-0 rounded-md bg-accent px-2 py-0.5 font-mono text-xs font-bold text-accent-ink">{index + 1}/{steps.length}</span><p key={`${tab}-${index}`} aria-live="polite" className="dsviz-fade text-[15px] leading-7 text-ink">{step.caption}</p></div>
     </div>
     <div className="flex min-h-[180px] flex-wrap items-start gap-x-8 gap-y-5 px-5 py-5">{step.panels.map((panel, i) => <PanelView key={`${tab}-${i}-${panel.type}`} panel={panel} />)}</div>
-    <div className="flex flex-wrap items-center gap-2 border-t border-[#293c35] px-5 py-3">
+    <div className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3">
       <button onClick={() => go(0)} disabled={index === 0} className={button} aria-label="Restart"><RotateCcw className="h-3.5 w-3.5" /></button>
       <button onClick={() => go(index - 1)} disabled={index === 0} className={button}><ChevronLeft className="h-3.5 w-3.5" />Back</button>
-      <button onClick={() => { if (index >= steps.length - 1) setIndex(0); setPlaying(value => !value); }} className="inline-flex items-center gap-1.5 rounded-lg bg-[#c9f27b] px-3.5 py-2 text-xs font-semibold text-[#172418] hover:bg-[#dcffa1]">{playing ? <Pause className="h-3.5 w-3.5 fill-current" /> : <Play className="h-3.5 w-3.5 fill-current" />}{playing ? "Pause" : index >= steps.length - 1 ? "Replay" : "Play"}</button>
+      <button onClick={() => { if (index >= steps.length - 1) setIndex(0); setPlaying(value => !value); }} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-accent-ink hover:bg-accent-hover">{playing ? <Pause className="h-3.5 w-3.5 fill-current" /> : <Play className="h-3.5 w-3.5 fill-current" />}{playing ? "Pause" : index >= steps.length - 1 ? "Replay" : "Play"}</button>
       <button onClick={() => go(index + 1)} disabled={index >= steps.length - 1} className={button}>Next<ChevronRight className="h-3.5 w-3.5" /></button>
-      <input type="range" min={0} max={steps.length - 1} value={index} onChange={event => go(Number(event.target.value))} aria-label="Step" className="mx-2 min-w-[120px] flex-1 accent-[#c9f27b]" />
-      <label className="flex items-center gap-1.5 text-xs text-[#8da99a]">Speed<select value={speed} onChange={event => setSpeed(Number(event.target.value))} className="rounded-md border border-[#34463e] bg-[#0d1718] px-2 py-1 text-xs text-[#e2ede5]">{SPEEDS.map((item, i) => <option key={item.name} value={i}>{item.name}</option>)}</select></label>
+      <input type="range" min={0} max={steps.length - 1} value={index} onChange={event => go(Number(event.target.value))} aria-label="Step" className="mx-2 min-w-[120px] flex-1 accent-accent" />
+      <label className="flex items-center gap-1.5 text-xs text-subtle">Speed<select value={speed} onChange={event => setSpeed(Number(event.target.value))} className="rounded-md border border-line-strong bg-sunken px-2 py-1 text-xs text-ink">{SPEEDS.map((item, i) => <option key={item.name} value={i}>{item.name}</option>)}</select></label>
     </div>
-    {tonesUsed.length > 0 && <div className="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-[#293c35] bg-[#111a1e] px-5 py-3">{tonesUsed.map(key => <span key={key} className="flex items-center gap-1.5 text-[11px] text-[#9fb5aa]"><span className={`inline-block h-3 w-3 rounded-sm border-2 ${TONE[key].cell}`} />{visual.legend?.[key] ?? TONE[key].label}</span>)}</div>}
+    {tonesUsed.length > 0 && <div className="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-line bg-sunken px-5 py-3">{tonesUsed.map(key => <span key={key} className="flex items-center gap-1.5 text-xs text-subtle"><span className={`inline-block h-3 w-3 rounded-sm border-2 ${TONE[key].cell}`} />{visual.legend?.[key] ?? TONE[key].label}</span>)}</div>}
   </section>;
 }

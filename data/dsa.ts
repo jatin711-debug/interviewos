@@ -1,4 +1,4 @@
-import { DSAProblem, TestCase, DSACategory } from "./dsa/types";
+import { DSAProblem } from "./dsa/types";
 import { ARRAYS_HASHING_PROBLEMS } from "./dsa/arrays_hashing";
 import { TWO_POINTERS_PROBLEMS } from "./dsa/two_pointers";
 import { SLIDING_WINDOW_PROBLEMS } from "./dsa/sliding_window";

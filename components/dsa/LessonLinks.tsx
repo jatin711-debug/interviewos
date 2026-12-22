@@ -14,14 +14,14 @@ export function LessonLinks({ topic, className = "" }: { topic: DSACategory; cla
   if (!lessons.length) return null;
   return (
     <p className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs ${className}`}>
-      <span className="flex items-center gap-1 text-[#7e948b]">
+      <span className="flex items-center gap-1 text-faint">
         <GraduationCap className="h-3.5 w-3.5" /> Brush up:
       </span>
       {lessons.map((lesson) => (
         <Link
           key={lesson.id}
           href={`/python-course?lesson=${encodeURIComponent(lesson.id)}`}
-          className="text-[#c9e9a8] underline-offset-2 hover:text-white hover:underline"
+          className="text-accent-soft underline-offset-2 hover:text-ink hover:underline"
         >
           {lesson.title}
         </Link>

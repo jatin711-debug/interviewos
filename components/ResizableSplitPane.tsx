@@ -105,11 +105,11 @@ export function ResizableSplitPane({
   return (
     <div className="min-w-0">
       {/* Compact view switcher for screens narrower than lg */}
-      <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-[#29363c] bg-[#121b20] p-1 lg:hidden">
+      <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-line bg-panel p-1 lg:hidden">
         <button
           onClick={() => setMobilePane("left")}
           className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-            mobilePane === "left" ? "bg-[#243627] text-[#d8f7b5]" : "text-[#8ca299] hover:text-white"
+            mobilePane === "left" ? "bg-tint-strong text-accent-soft" : "text-faint hover:text-ink"
           }`}
         >
           <FileText className="h-3.5 w-3.5" /> {leftLabel}
@@ -117,7 +117,7 @@ export function ResizableSplitPane({
         <button
           onClick={() => setMobilePane("right")}
           className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-            mobilePane === "right" ? "bg-[#243627] text-[#d8f7b5]" : "text-[#8ca299] hover:text-white"
+            mobilePane === "right" ? "bg-tint-strong text-accent-soft" : "text-faint hover:text-ink"
           }`}
         >
           <Code2 className="h-3.5 w-3.5" /> {rightLabel}
@@ -125,7 +125,7 @@ export function ResizableSplitPane({
         <button
           onClick={() => setMobilePane("both")}
           className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
-            mobilePane === "both" ? "bg-[#243627] text-[#d8f7b5]" : "text-[#8ca299] hover:text-white"
+            mobilePane === "both" ? "bg-tint-strong text-accent-soft" : "text-faint hover:text-ink"
           }`}
         >
           Stack
@@ -168,14 +168,14 @@ export function ResizableSplitPane({
           }}
           onKeyDown={onKeyDown}
           className={`group hidden w-4 shrink-0 cursor-col-resize items-center justify-center lg:flex ${
-            dragging ? "text-[#c9f27b]" : "text-[#4e645e]"
+            dragging ? "text-accent" : "text-faint"
           }`}
         >
           <div
             className={`flex h-16 w-1.5 items-center justify-center rounded-full transition-all duration-150 ${
               dragging
-                ? "h-28 w-1.5 bg-[#c9f27b] shadow-[0_0_12px_rgba(201,242,123,0.4)]"
-                : "bg-[#263439] group-hover:h-24 group-hover:bg-[#7ea65f]"
+                ? "h-28 w-1.5 bg-accent shadow-[0_0_12px_rgba(201,242,123,0.4)]"
+                : "bg-raised group-hover:h-24 group-hover:bg-accent"
             }`}
           >
             <GripVertical className="h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100" />

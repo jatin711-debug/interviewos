@@ -162,7 +162,7 @@ def _():
 `,
   },
   "strings": {
-    prompt: "Write slugify(title) that turns a title into a URL slug. Lowercase it with casefold(), drop every character that isn't a letter, digit or whitespace, and join the remaining words with single hyphens. Letters from any language are kept, and a title with nothing left gives an empty string.",
+    prompt: "Write slugify(title) that turns a title into a URL slug. Lowercase it with casefold(), drop every character that isn't a letter, digit or whitespace, and join the remaining words with single hyphens. Letters with accents or from other alphabets count as letters too, and a title with nothing left gives an empty string.",
     hint: "str.isalnum() and str.isspace() decide what to keep. split() with no arguments ignores runs of whitespace, so \"-\".join() never sees an empty word.",
     starter: py`
 def slugify(title):

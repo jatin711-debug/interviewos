@@ -5,13 +5,11 @@ import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
-  Brain,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Circle,
   Code2,
-  Compass,
   Eye,
   EyeOff,
   Keyboard,
@@ -23,9 +21,9 @@ import {
   RotateCcw,
   Search,
   Shuffle,
-  Sparkles,
   X,
 } from "lucide-react";
+import { PageHeader, ProgressCard, primaryButton, secondaryButton } from "@/components/PageHeader";
 import { CodeEditor } from "@/components/CodeEditor";
 import { InterviewTimer } from "@/components/InterviewTimer";
 import { ResizableSplitPane } from "@/components/ResizableSplitPane";
@@ -61,13 +59,13 @@ const VIEWS: ReadonlyArray<readonly [View, string]> = [
 const categories = LEARNING_STAGES.flatMap((stage) => stage.categories);
 const difficulties = ["Easy", "Medium", "Hard"] as const;
 const difficultyColor: Record<string, string> = {
-  Easy: "text-emerald-400",
-  Medium: "text-amber-400",
-  Hard: "text-rose-400",
+  Easy: "text-success",
+  Medium: "text-warn",
+  Hard: "text-danger",
 };
 const field =
-  "w-full rounded-xl border border-[#2d3e3a] bg-[#0e161a] px-3 py-2 text-sm text-[#e4efe8] outline-none placeholder:text-[#687e76] focus:border-[#94b767]";
-const card = "rounded-2xl border border-[#29363c] bg-[#141e23]";
+  "w-full rounded-xl border border-line bg-sunken px-3 py-2 text-sm text-ink outline-none placeholder:text-faint focus:border-line-accent";
+const card = "rounded-2xl border border-line bg-panel";
 const practiceDraftKey = (id: string) => `interviewos:dsa:draft:${id}`;
 const reviewDraftKey = (id: string) => `interviewos:dsa:review-draft:${id}`;
 
@@ -341,96 +339,34 @@ export default function DSADojoPage() {
   return (
     <div className={`mx-auto max-w-[1840px] px-4 sm:px-6 lg:px-7 ${isZenPractice ? "space-y-3 py-3" : "space-y-5 py-5 lg:py-7"}`}>
       {!isZenPractice && (
-        <header className="relative overflow-hidden rounded-[22px] border border-[#35483b] bg-[linear-gradient(135deg,#1b2c23_0%,#15211c_58%,#131d21_100%)] p-6 shadow-xl shadow-black/25 sm:p-7">
-          <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-[#c9f27b]/10 blur-3xl" />
-          <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
-            <div className="max-w-2xl">
-              <div className="mb-2.5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#b6dca0]">
-                <Sparkles className="h-4 w-4" /> SDE-2 / Senior Practice Space
-              </div>
-              <h1 className="text-3xl font-semibold tracking-[-0.04em] text-[#f3f8f2] sm:text-4xl">
-                The DSA Dojo<span className="text-[#c9f27b]">.</span>
-              </h1>
-              <p className="mt-2.5 max-w-xl text-sm leading-6 text-[#b4c6b7]">
-                Train pattern recognition without spoilers, drill constraints-to-complexity intuition, and sharpen your speed across {DSA_PROBLEM_SUMMARIES.length} verified problems.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {nextProblem && (
-                  <button
-                    onClick={() => openProblemById(nextProblem.id)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#c9f27b] px-4 py-2 text-sm font-semibold text-[#172418] shadow-sm shadow-[#c9f27b]/15 transition hover:bg-[#dcffa1] active:scale-[0.98]"
-                  >
-                    {solvedCount ? "Continue practicing" : "Start practicing"}
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                )}
-                <button
-                  onClick={() => setView("patterns")}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#6d8f5c] bg-[#22351f] px-4 py-2 text-sm font-semibold text-[#d9f5c0] transition hover:bg-[#2b4527]"
-                >
-                  <Brain className="h-4 w-4" /> Pattern Lab &amp; Blind Drill
-                </button>
-              {dueCount > 0 && (
-                <button
-                  onClick={() => setView("review")}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#526855] bg-[#1d2c22] px-4 py-2.5 text-sm font-medium text-[#e0eee0] transition hover:bg-[#283c2b]"
-                >
-                  <RotateCcw className="h-4 w-4 text-[#c9f27b]" /> {dueCount} {dueCount === 1 ? "review" : "reviews"} due
-                </button>
-              )}
-              <button
-                onClick={() => setView("path")}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#526855] bg-[#1d2c22] px-4 py-2.5 text-sm font-medium text-[#e0eee0] transition hover:bg-[#283c2b]"
-              >
-                <Compass className="h-4 w-4" /> Learning path
+        <PageHeader
+          title="DSA practice"
+          description={`${DSA_PROBLEM_SUMMARIES.length} problems across ${categories.length} patterns, graded in your browser. Learn to spot the pattern first, then build speed.`}
+          actions={<>
+            {nextProblem && (
+              <button onClick={() => openProblemById(nextProblem.id)} className={primaryButton}>
+                {solvedCount ? "Continue practicing" : "Start practicing"} <ArrowRight className="h-4 w-4" />
               </button>
-              <Link
-                href="/ds-course"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#526855] bg-[#1d2c22] px-4 py-2.5 text-sm font-medium text-[#e0eee0] transition hover:bg-[#283c2b]"
-              >
-                <BookOpen className="h-4 w-4" /> DS &amp; Algo course
-              </Link>
-            </div>
-          </div>
-          <div className="w-full max-w-sm rounded-xl border border-[#415348] bg-[#142019]/75 p-4">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8da393]">YOUR PROGRESS</p>
-                <p className="mt-1 text-2xl font-bold text-[#f3f8f2]">
-                  {solvedCount}
-                  <span className="text-base font-normal text-[#7f968b]"> / {DSA_PROBLEM_SUMMARIES.length} solved</span>
-                </p>
-              </div>
-              <span className="rounded-lg bg-[#c9f27b]/15 px-2.5 py-1 font-mono text-sm font-semibold text-[#c9f27b]">
-                {percent}%
-              </span>
-            </div>
-            <div
-              className="mt-4 h-2 overflow-hidden rounded-full bg-[#243429]"
-              role="progressbar"
-              aria-label="Problems solved"
-              aria-valuemin={0}
-              aria-valuemax={DSA_PROBLEM_SUMMARIES.length}
-              aria-valuenow={solvedCount}
-            >
-              <div className="h-full rounded-full bg-[#c9f27b] transition-all" style={{ width: `${percent}%` }} />
-            </div>
-            <p className="mt-3 text-xs text-[#8ea598]">
-              {categories.length} patterns · {DSA_PROBLEM_SUMMARIES.length} problems · {dueCount} due for review
-            </p>
-          </div>
-        </div>
-      </header>
+            )}
+            {dueCount > 0 && (
+              <button onClick={() => setView("review")} className={secondaryButton}>
+                <RotateCcw className="h-4 w-4 text-accent" /> {dueCount} {dueCount === 1 ? "review" : "reviews"} due
+              </button>
+            )}
+            <Link href="/ds-course" className={secondaryButton}><BookOpen className="h-4 w-4" /> Learn the concepts</Link>
+          </>}
+          aside={<ProgressCard label="Problems solved" done={solvedCount} total={DSA_PROBLEM_SUMMARIES.length} unit="solved" note={`${dueCount} due for review`} />}
+        />
       )}
 
       {loadError && (
-        <div role="alert" className="rounded-xl border border-amber-700/50 bg-amber-950/30 px-4 py-3 text-sm text-amber-200">
+        <div role="alert" className="rounded-xl border border-warn-line bg-warn-bg px-4 py-3 text-sm text-warn">
           Couldn’t load saved progress. Refresh to try again.
         </div>
       )}
 
       {/* Section Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#253336]">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line">
         <div className="flex gap-6 overflow-x-auto" aria-label="DSA sections">
           {VIEWS.map(([value, label]) => (
             <button
@@ -439,16 +375,16 @@ export default function DSADojoPage() {
               aria-current={view === value ? "page" : undefined}
               className={`flex items-center gap-2 whitespace-nowrap border-b-2 pb-3 text-sm font-semibold transition ${
                 view === value
-                  ? "border-[#c9f27b] text-[#f1f7f2]"
-                  : "border-transparent text-[#859a91] hover:text-white"
+                  ? "border-accent text-ink"
+                  : "border-transparent text-faint hover:text-ink"
               }`}
             >
               {label}
               {value === "patterns" && (
-                <span className="rounded-md bg-[#263826] px-1.5 py-0.5 text-[10px] font-bold text-[#c9f27b]">NEW</span>
+                <span className="rounded-md bg-tint-strong px-1.5 py-0.5 text-xs font-bold text-accent">NEW</span>
               )}
               {value === "review" && dueCount > 0 && (
-                <span className="rounded-full bg-[#263826] px-1.5 text-[11px] text-[#c9f27b]">{dueCount}</span>
+                <span className="rounded-full bg-tint-strong px-1.5 text-xs text-accent">{dueCount}</span>
               )}
             </button>
           ))}
@@ -476,38 +412,38 @@ export default function DSADojoPage() {
         <section className="space-y-6" aria-label="DSA learning path">
           <div className={`${card} p-5 sm:p-6`}>
             <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-[#273827] p-2.5 text-[#c9f27b]">
+              <div className="rounded-xl bg-tint-strong p-2.5 text-accent">
                 <BookOpen className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-lg font-semibold text-[#f1f7f2]">4+ YoE Interview Execution Loop</h2>
-                <p className="mt-1 text-sm text-[#95aaa0]">
+                <h2 className="text-lg font-semibold text-ink">How to work through a problem</h2>
+                <p className="mt-1 text-sm text-subtle">
                   Senior interviews reward structured thinking under time pressure, not memorized solutions.
                 </p>
               </div>
             </div>
             <div className="mt-5 grid gap-3 md:grid-cols-3">
-              <div className="rounded-xl border border-[#253437] bg-[#0e161a] p-4">
-                <h3 className="text-sm font-semibold text-[#e6f1e8]">1. Constraints → Complexity</h3>
-                <p className="mt-1 text-xs leading-5 text-[#93a89f]">
-                  Read `n` first. `n ≤ 10⁵` rules out O(n²); `n ≤ 20` signals Backtracking/Bitmask; negative numbers rule out plain Sliding Window.
+              <div className="rounded-xl border border-line bg-sunken p-4">
+                <h3 className="text-sm font-semibold text-ink">1. Constraints → Complexity</h3>
+                <p className="mt-1 text-xs leading-5 text-subtle">
+                  Read n first. n ≤ 10⁵ rules out O(n²); n ≤ 20 suggests backtracking or a bitmask; negative numbers rule out a plain sliding window.
                 </p>
               </div>
-              <div className="rounded-xl border border-[#253437] bg-[#0e161a] p-4">
-                <h3 className="text-sm font-semibold text-[#e6f1e8]">2. Invariant → Edge Cases</h3>
-                <p className="mt-1 text-xs leading-5 text-[#93a89f]">
+              <div className="rounded-xl border border-line bg-sunken p-4">
+                <h3 className="text-sm font-semibold text-ink">2. Invariant → Edge Cases</h3>
+                <p className="mt-1 text-xs leading-5 text-subtle">
                   State the loop or recursion invariant out loud and dry-run empty, single-element, duplicate, and skewed inputs before coding.
                 </p>
               </div>
-              <div className="rounded-xl border border-[#253437] bg-[#0e161a] p-4">
-                <h3 className="text-sm font-semibold text-[#e6f1e8]">3. Blind Drill &amp; Spaced Re-solve</h3>
-                <p className="mt-1 text-xs leading-5 text-[#93a89f]">
-                  Use Pattern Lab to train blind recognition, then re-solve from starter code when problems return in your SM-2 queue.
+              <div className="rounded-xl border border-line bg-sunken p-4">
+                <h3 className="text-sm font-semibold text-ink">3. Blind Drill &amp; Spaced Re-solve</h3>
+                <p className="mt-1 text-xs leading-5 text-subtle">
+                  Use the pattern lab to practice recognizing patterns, then re-solve problems from scratch when they return in your review queue.
                 </p>
               </div>
             </div>
-            <p className="mt-4 rounded-xl border border-[#3a4f36] bg-[#1a2820] px-4 py-3 text-xs leading-5 text-[#c3d6bb]">
-              <span className="font-semibold text-[#d9f5c0]">Targeting SDE-2 / Senior (4+ YoE)?</span> Master Stages 01–04 thoroughly (including Medium/Hard Trees, Graphs, Binary Search on Answer, Monotonic Stack, DP, and Design-DSA), then use Stages 05–06 for Staff-level stretch rounds.
+            <p className="mt-4 rounded-xl border border-line-strong bg-tint px-4 py-3 text-xs leading-5 text-body">
+              <span className="font-semibold text-ink">Interviewing for a mid-level or senior role?</span> Master Stages 01–04 thoroughly (including Medium/Hard Trees, Graphs, Binary Search on Answer, Monotonic Stack, DP, and Design-DSA), then use Stages 05–06 for Staff-level stretch rounds.
             </p>
           </div>
 
@@ -515,18 +451,18 @@ export default function DSADojoPage() {
             <div key={stage.title}>
               <div className="mb-3">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h2 className="text-base font-semibold text-[#f1f7f2]">{stage.title}</h2>
+                  <h2 className="text-base font-semibold text-ink">{stage.title}</h2>
                   {stage.focus === "core" ? (
-                    <span className="rounded-md bg-[#c9f27b]/15 px-2 py-0.5 text-[11px] font-semibold text-[#c9f27b]">
-                      Core for 4+ YoE interviews
+                    <span className="rounded-md bg-accent/15 px-2 py-0.5 text-xs font-semibold text-accent">
+                      Core
                     </span>
                   ) : (
-                    <span className="rounded-md bg-[#1e2c2b] px-2 py-0.5 text-[11px] font-semibold text-[#9eb2ab]">
+                    <span className="rounded-md bg-raised px-2 py-0.5 text-xs font-semibold text-subtle">
                       Stretch · after the core
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-sm text-[#899e94]">{stage.subtitle}</p>
+                <p className="mt-1 text-sm text-faint">{stage.subtitle}</p>
               </div>
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {stage.categories.map((topic) => {
@@ -535,31 +471,31 @@ export default function DSADojoPage() {
                   return (
                     <div
                       key={topic}
-                      className="group flex h-full flex-col rounded-2xl border border-[#29363c] bg-[#141e23] transition hover:border-[#5b7a5d] hover:bg-[#182622]"
+                      className="group flex h-full flex-col rounded-2xl border border-line bg-panel transition hover:border-line-accent hover:bg-raised"
                     >
                       <button
                         onClick={() => openTopic(topic)}
-                        className="flex flex-1 flex-col rounded-t-2xl p-4 pb-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9f27b]"
+                        className="flex flex-1 flex-col rounded-t-2xl p-4 pb-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       >
                         <div className="flex w-full items-start justify-between gap-3">
-                          <h3 className="font-semibold text-[#eef6ef] group-hover:text-[#c9f27b]">{topic}</h3>
-                          <ArrowRight className="h-4 w-4 shrink-0 text-[#728880] group-hover:text-[#c9f27b]" />
+                          <h3 className="font-semibold text-ink group-hover:text-accent">{topic}</h3>
+                          <ArrowRight className="h-4 w-4 shrink-0 text-faint group-hover:text-accent" />
                         </div>
-                        <p className="mt-2 text-sm leading-5 text-[#9bb0a7]">{guide?.summary}</p>
-                        <p className="mt-2.5 text-xs leading-5 text-[#778d84]">{guide?.learn}</p>
+                        <p className="mt-2 text-sm leading-5 text-subtle">{guide?.summary}</p>
+                        <p className="mt-2.5 text-xs leading-5 text-faint">{guide?.learn}</p>
                         <div className="mt-auto flex w-full items-center gap-3 pt-4">
-                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#243433]">
+                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-raised">
                             <div
-                              className="h-full rounded-full bg-[#c9f27b]"
+                              className="h-full rounded-full bg-accent"
                               style={{ width: `${counts.total ? (counts.done / counts.total) * 100 : 0}%` }}
                             />
                           </div>
-                          <span className="font-mono text-xs text-[#8ea49a]">
+                          <span className="font-mono text-xs text-faint">
                             {counts.done}/{counts.total}
                           </span>
                         </div>
                       </button>
-                      <LessonLinks topic={topic} className="border-t border-[#243235] px-4 py-2.5" />
+                      <LessonLinks topic={topic} className="border-t border-line px-4 py-2.5" />
                     </div>
                   );
                 })}
@@ -585,7 +521,7 @@ export default function DSADojoPage() {
             onOpenProblem={openProblemById}
           />
         ) : (
-          <div className={`${card} p-6 text-sm text-[#899e94]`}>Loading your workspace…</div>
+          <div className={`${card} p-6 text-sm text-faint`}>Loading your workspace…</div>
         ))}
 
       {/* PRACTICE WORKSPACE */}
@@ -594,8 +530,8 @@ export default function DSADojoPage() {
           <>
             <div className="mb-3 flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-semibold text-[#f1f7f2]">Problem library</h2>
-                <p className="mt-0.5 text-xs tabular-nums text-[#7c9289]">
+                <h2 className="font-semibold text-ink">Problem library</h2>
+                <p className="mt-0.5 text-xs tabular-nums text-faint">
                   {filtered.length} of {DSA_PROBLEM_SUMMARIES.length} problems
                 </p>
               </div>
@@ -603,7 +539,7 @@ export default function DSADojoPage() {
                 onClick={() => (isDrawer ? setDrawerOpen(false) : toggleLibrary())}
                 aria-label={isDrawer ? "Close problem drawer" : "Hide problem library"}
                 title={isDrawer ? "Close (Esc)" : "Hide the library (Alt+L)"}
-                className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-[#8ea49a] transition hover:bg-[#1e2c2b] hover:text-white"
+                className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-faint transition hover:bg-raised hover:text-ink"
               >
                 {isDrawer ? <X className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
                 <span>{isDrawer ? "Close" : "Hide"}</span>
@@ -615,8 +551,8 @@ export default function DSADojoPage() {
                   onClick={() => setTier("all")}
                   className={`rounded-lg py-1.5 text-xs font-semibold transition ${
                     tier === "all"
-                      ? "bg-[#263826] text-[#d7f5b1]"
-                      : "border border-[#2b3b38] bg-[#10181d] text-[#8ca299] hover:text-white"
+                      ? "bg-tint-strong text-accent-soft"
+                      : "border border-line bg-sunken text-faint hover:text-ink"
                   }`}
                 >
                   All ({DSA_PROBLEM_SUMMARIES.length})
@@ -625,16 +561,16 @@ export default function DSADojoPage() {
                   onClick={() => setTier("core-4yoe")}
                   className={`rounded-lg py-1.5 text-xs font-semibold transition ${
                     tier === "core-4yoe"
-                      ? "bg-[#263826] text-[#d7f5b1]"
-                      : "border border-[#2b3b38] bg-[#10181d] text-[#8ca299] hover:text-white"
+                      ? "bg-tint-strong text-accent-soft"
+                      : "border border-line bg-sunken text-faint hover:text-ink"
                   }`}
                 >
-                  4+ YoE Core
+                  Core
                 </button>
               </div>
               <label className="relative block">
                 <span className="sr-only">Search problems</span>
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#6d837a]" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-faint" />
                 <input
                   ref={isDrawer ? drawerSearchRef : undefined}
                   value={query}
@@ -680,14 +616,14 @@ export default function DSADojoPage() {
               {activeFilterCount > 0 && (
                 <button
                   onClick={clearFilters}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#c9f27b] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
                 >
                   <X className="h-3 w-3" /> Clear {activeFilterCount} active {activeFilterCount === 1 ? "filter" : "filters"}
                 </button>
               )}
             </div>
             <div
-              className={`mt-3 space-y-1 overflow-y-auto border-t border-[#253336] pt-3 ${
+              className={`mt-3 space-y-1 overflow-y-auto border-t border-line pt-3 ${
                 isDrawer ? "min-h-0 flex-1" : "max-h-[calc(100vh-20rem)] min-h-[380px]"
               }`}
             >
@@ -704,29 +640,29 @@ export default function DSADojoPage() {
                     aria-pressed={isSelected}
                     className={`flex w-full items-start gap-2.5 rounded-xl px-3 py-2 text-left transition ${
                       isSelected
-                        ? "bg-[#253528] ring-1 ring-[#6d8f5c]/60"
-                        : "hover:bg-[#1a262b]"
+                        ? "bg-tint-strong ring-1 ring-line-accent/60"
+                        : "hover:bg-raised"
                     }`}
                   >
                     {solved ? (
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#c9f27b]" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                     ) : (
-                      <Circle className="mt-0.5 h-4 w-4 shrink-0 text-[#4c605c]" />
+                      <Circle className="mt-0.5 h-4 w-4 shrink-0 text-faint" />
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className={`block text-[13px] font-medium ${isSelected ? "text-[#e5fad0]" : "text-[#d5e3dc]"}`}>
+                      <span className={`block text-[13px] font-medium ${isSelected ? "text-ink" : "text-body"}`}>
                         {p.title}
                       </span>
-                      {!blindMode && <span className="mt-0.5 block text-[11px] text-[#768c83]">{p.category}</span>}
+                      {!blindMode && <span className="mt-0.5 block text-xs text-faint">{p.category}</span>}
                     </span>
-                    <span className={`pt-0.5 text-[11px] font-medium ${difficultyColor[p.difficulty]}`}>{p.difficulty}</span>
+                    <span className={`pt-0.5 text-xs font-medium ${difficultyColor[p.difficulty]}`}>{p.difficulty}</span>
                   </button>
                 );
               })}
               {!filtered.length && (
-                <div className="py-8 text-center text-sm text-[#899e94]">
+                <div className="py-8 text-center text-sm text-faint">
                   <p>No problems match these filters.</p>
-                  <button onClick={clearFilters} className="mt-3 text-[#c9f27b] hover:underline">
+                  <button onClick={clearFilters} className="mt-3 text-accent hover:underline">
                     Clear filters
                   </button>
                 </div>
@@ -747,7 +683,7 @@ export default function DSADojoPage() {
                 />
                 <aside
                   id="dsa-problem-drawer"
-                  className="relative z-10 flex h-full w-full max-w-[360px] flex-col border-r border-[#2d3d42] bg-[#121b20] p-4 shadow-2xl shadow-black/60 animate-fadeIn"
+                  className="relative z-10 flex h-full w-full max-w-[360px] flex-col border-r border-line bg-panel p-4 shadow-2xl shadow-black/60 animate-fadeIn"
                 >
                   {renderLibraryBody(true)}
                 </aside>
@@ -774,15 +710,15 @@ export default function DSADojoPage() {
                       aria-expanded={drawerOpen}
                       aria-controls="dsa-problem-drawer"
                       title="Browse & filter problems (Alt+L)"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#2d3e3a] bg-[#10181d] px-2.5 py-1.5 text-xs font-semibold text-[#d9e7df] transition hover:border-[#55705f] hover:text-white 2xl:hidden"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-sunken px-2.5 py-1.5 text-xs font-semibold text-body transition hover:border-line-strong hover:text-ink 2xl:hidden"
                     >
-                      <ListFilter className="h-3.5 w-3.5 text-[#c9f27b]" />
+                      <ListFilter className="h-3.5 w-3.5 text-accent" />
                       <span>Problems</span>
-                      <span className="rounded bg-[#1e2c2b] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#a8bdb4]">
+                      <span className="rounded bg-raised px-1.5 py-0.5 font-mono text-xs tabular-nums text-subtle">
                         {filtered.length}
                       </span>
                       {activeFilterCount > 0 && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#c9f27b]" title={`${activeFilterCount} active filters`} />
+                        <span className="h-1.5 w-1.5 rounded-full bg-accent" title={`${activeFilterCount} active filters`} />
                       )}
                     </button>
 
@@ -792,11 +728,11 @@ export default function DSADojoPage() {
                       aria-expanded={!libraryHidden}
                       aria-controls="dsa-problem-library"
                       title="Show problem library (Alt+L)"
-                      className="hidden items-center gap-1.5 rounded-lg border border-[#2d3e3a] bg-[#10181d] px-2.5 py-1.5 text-xs font-semibold text-[#d9e7df] transition hover:border-[#55705f] hover:text-white 2xl:library-collapsed:inline-flex"
+                      className="hidden items-center gap-1.5 rounded-lg border border-line bg-sunken px-2.5 py-1.5 text-xs font-semibold text-body transition hover:border-line-strong hover:text-ink 2xl:library-collapsed:inline-flex"
                     >
-                      <PanelLeftOpen className="h-3.5 w-3.5 text-[#c9f27b]" />
+                      <PanelLeftOpen className="h-3.5 w-3.5 text-accent" />
                       <span>Problems</span>
-                      <span className="rounded bg-[#1e2c2b] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#a8bdb4]">
+                      <span className="rounded bg-raised px-1.5 py-0.5 font-mono text-xs tabular-nums text-subtle">
                         {filtered.length}
                       </span>
                     </button>
@@ -807,8 +743,8 @@ export default function DSADojoPage() {
                       title="Hide category badges & topic links (Alt+B)"
                       className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                         blindMode
-                          ? "border-[#7ea65f] bg-[#223422] text-[#d9f7b5]"
-                          : "border-[#2e3f3a] bg-[#10181d] text-[#96aba2] hover:border-[#4b6255] hover:text-white"
+                          ? "border-line-accent bg-tint-strong text-accent-soft"
+                          : "border-line bg-sunken text-subtle hover:border-line-strong hover:text-ink"
                       }`}
                     >
                       {blindMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -818,9 +754,9 @@ export default function DSADojoPage() {
                     <button
                       onClick={pickRandomUnsolved}
                       title="Jump to a random unsolved problem (Alt+S)"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#2e3f3a] bg-[#10181d] px-2.5 py-1.5 text-xs font-medium text-[#9cb1a8] transition hover:border-[#55705f] hover:text-white"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-sunken px-2.5 py-1.5 text-xs font-medium text-subtle transition hover:border-line-strong hover:text-ink"
                     >
-                      <Shuffle className="h-3.5 w-3.5 text-[#c9f27b]" />
+                      <Shuffle className="h-3.5 w-3.5 text-accent" />
                       <span className="hidden sm:inline">Random</span>
                     </button>
 
@@ -830,8 +766,8 @@ export default function DSADojoPage() {
                       title={zenMode ? "Show header banner (Alt+Z)" : "Zen workspace: hide banner for max coding space (Alt+Z)"}
                       className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                         zenMode
-                          ? "border-[#7ea65f] bg-[#223422] text-[#d9f7b5]"
-                          : "border-[#2e3f3a] bg-[#10181d] text-[#9cb1a8] hover:border-[#55705f] hover:text-white"
+                          ? "border-line-accent bg-tint-strong text-accent-soft"
+                          : "border-line bg-sunken text-subtle hover:border-line-strong hover:text-ink"
                       }`}
                     >
                       {zenMode ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -839,27 +775,27 @@ export default function DSADojoPage() {
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-1 text-xs text-[#899e94]">
+                  <div className="flex items-center gap-1 text-xs text-faint">
                     <div className="relative">
                       <button
                         onClick={() => setShortcutsOpen((v) => !v)}
                         aria-expanded={shortcutsOpen}
                         title="Workspace keyboard shortcuts"
-                        className={`rounded-lg p-1.5 transition hover:bg-[#1e2c2b] hover:text-white ${
-                          shortcutsOpen ? "bg-[#223426] text-[#c9f27b]" : "text-[#7d938a]"
+                        className={`rounded-lg p-1.5 transition hover:bg-raised hover:text-ink ${
+                          shortcutsOpen ? "bg-tint-strong text-accent" : "text-faint"
                         }`}
                       >
                         <Keyboard className="h-4 w-4" />
                       </button>
                       {shortcutsOpen && (
-                        <div className="absolute right-0 top-full z-40 mt-2 w-64 rounded-xl border border-[#304242] bg-[#121c21] p-3 text-xs shadow-2xl shadow-black/60 animate-fadeIn">
+                        <div className="absolute right-0 top-full z-40 mt-2 w-64 rounded-xl border border-line bg-panel p-3 text-xs shadow-2xl shadow-black/60 animate-fadeIn">
                           <div className="mb-2 flex items-center justify-between">
-                            <span className="font-semibold text-[#eaf3ec]">Keyboard shortcuts</span>
-                            <button onClick={() => setShortcutsOpen(false)} className="text-[#7e958b] hover:text-white">
+                            <span className="font-semibold text-ink">Keyboard shortcuts</span>
+                            <button onClick={() => setShortcutsOpen(false)} className="text-faint hover:text-ink">
                               <X className="h-3.5 w-3.5" />
                             </button>
                           </div>
-                          <dl className="space-y-1.5 text-[11px]">
+                          <dl className="space-y-1.5 text-xs">
                             {[
                               ["Ctrl/Cmd + Enter", "Run tests / scratch"],
                               ["Ctrl/Cmd + K", "Command palette"],
@@ -870,8 +806,8 @@ export default function DSADojoPage() {
                               ["Alt + Z", "Toggle Zen mode"],
                             ].map(([keys, desc]) => (
                               <div key={keys} className="flex items-center justify-between gap-2">
-                                <span className="text-[#95aaa0]">{desc}</span>
-                                <kbd className="rounded border border-[#2a3b3c] bg-[#0c1317] px-1.5 py-0.5 font-mono text-[10px] text-[#c9f27b]">
+                                <span className="text-subtle">{desc}</span>
+                                <kbd className="rounded border border-line bg-sunken px-1.5 py-0.5 font-mono text-xs text-accent">
                                   {keys}
                                 </kbd>
                               </div>
@@ -882,7 +818,7 @@ export default function DSADojoPage() {
                     </div>
 
                     {position >= 0 && (
-                      <span className="mx-1 font-mono tabular-nums text-[#9eb3aa]">
+                      <span className="mx-1 font-mono tabular-nums text-subtle">
                         {position + 1} / {filtered.length}
                       </span>
                     )}
@@ -891,7 +827,7 @@ export default function DSADojoPage() {
                       disabled={position <= 0}
                       aria-label="Previous problem"
                       title="Previous problem (Alt+[)"
-                      className="rounded-lg border border-transparent p-1.5 transition hover:border-[#2e3f3a] hover:bg-[#1a262b] hover:text-white disabled:opacity-30"
+                      className="rounded-lg border border-transparent p-1.5 transition hover:border-line hover:bg-raised hover:text-ink disabled:opacity-30"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
@@ -900,7 +836,7 @@ export default function DSADojoPage() {
                       disabled={position < 0 || position >= filtered.length - 1}
                       aria-label="Next problem"
                       title="Next problem (Alt+])"
-                      className="rounded-lg border border-transparent p-1.5 transition hover:border-[#2e3f3a] hover:bg-[#1a262b] hover:text-white disabled:opacity-30"
+                      className="rounded-lg border border-transparent p-1.5 transition hover:border-line hover:bg-raised hover:text-ink disabled:opacity-30"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
@@ -910,10 +846,10 @@ export default function DSADojoPage() {
                 {reviewing && (
                   <div
                     role="status"
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#4b6b45] bg-[#1a2b1e] px-4 py-3 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line-strong bg-tint px-4 py-3 text-sm"
                   >
-                    <p className="flex items-center gap-2 text-[#d7f5b1]">
-                      <RotateCcw className="h-4 w-4 text-[#c9f27b]" />
+                    <p className="flex items-center gap-2 text-accent-soft">
+                      <RotateCcw className="h-4 w-4 text-accent" />
                       {reviewing.nextReviewDate ? (
                         <>
                           Review done. Next one on{" "}
@@ -932,14 +868,14 @@ export default function DSADojoPage() {
                       {reviewing.nextReviewDate && nextDue && (
                         <button
                           onClick={() => startReview(nextDue.problem)}
-                          className="rounded-lg bg-[#c9f27b] px-3 py-1.5 text-xs font-semibold text-[#172418] hover:bg-[#dcffa1]"
+                          className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-accent-ink hover:bg-accent-hover"
                         >
                           Next due review
                         </button>
                       )}
                       <button
                         onClick={() => setReview(null)}
-                        className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs text-[#c3e0b6] hover:bg-[#253b29]"
+                        className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs text-body hover:bg-tint-strong"
                       >
                         <X className="h-3.5 w-3.5" /> Exit review
                       </button>
@@ -979,7 +915,7 @@ export default function DSADojoPage() {
                     }
                     right={
                       !progressReady ? (
-                        <div className={`${card} flex h-full items-center justify-center p-6 text-sm text-[#899e94]`}>
+                        <div className={`${card} flex h-full items-center justify-center p-6 text-sm text-faint`}>
                           Loading your workspace…
                         </div>
                       ) : (
@@ -1015,15 +951,15 @@ export default function DSADojoPage() {
                     }
                   />
                 ) : (
-                  <div className={`${card} p-8 text-center text-sm text-[#899e94]`}>Loading problem details…</div>
+                  <div className={`${card} p-8 text-center text-sm text-faint`}>Loading problem details…</div>
                 )}
               </div>
             ) : (
-              <div className="flex min-h-[400px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#2b3b38] bg-[#141e23] p-8 text-center">
-                <Code2 className="h-8 w-8 text-[#5d736a]" />
-                <h2 className="mt-4 font-semibold text-[#e6f0e9]">No problem selected</h2>
-                <p className="mt-2 text-sm text-[#899e94]">Adjust your filters to find a problem.</p>
-                <button onClick={clearFilters} className="mt-4 flex items-center gap-1 text-sm text-[#c9f27b] hover:underline">
+              <div className="flex min-h-[400px] flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-panel p-8 text-center">
+                <Code2 className="h-8 w-8 text-faint" />
+                <h2 className="mt-4 font-semibold text-ink">No problem selected</h2>
+                <p className="mt-2 text-sm text-faint">Adjust your filters to find a problem.</p>
+                <button onClick={clearFilters} className="mt-4 flex items-center gap-1 text-sm text-accent hover:underline">
                   <X className="h-4 w-4" /> Clear filters
                 </button>
               </div>

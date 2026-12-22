@@ -1,53 +1,38 @@
+/** Theme colours are CSS variables in app/globals.css. Use these names in components, not hex values. */
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ["class"],
   content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {
       colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
+        // Surfaces, from furthest back to closest.
+        canvas: token("canvas"), // the page
+        sunken: token("sunken"), // inputs, code, wells inside a panel
+        panel: token("panel"), // cards
+        raised: token("raised"), // chips and hover states on a panel
+        tint: { DEFAULT: token("tint"), strong: token("tint-strong") }, // accent-tinted areas and selected rows
+        // Lines.
+        line: { DEFAULT: token("line"), strong: token("line-strong"), accent: token("line-accent") },
+        // Text, from strongest to quietest. All four are readable (4.5:1 or better) on every surface above.
+        ink: token("ink"),
+        body: token("body"),
+        subtle: token("subtle"),
+        faint: token("faint"),
+        // Brand accent: `accent` for fills and icons, `accent-ink` for text on it, `accent-soft` for links and labels.
+        accent: { DEFAULT: token("accent"), hover: token("accent-hover"), ink: token("accent-ink"), soft: token("accent-soft") },
+        // Status colours: text, tinted background and border.
+        success: { DEFAULT: token("success"), bg: token("success-bg"), line: token("success-line") },
+        warn: { DEFAULT: token("warn"), bg: token("warn-bg"), line: token("warn-line") },
+        danger: { DEFAULT: token("danger"), bg: token("danger-bg"), line: token("danger-line"), solid: token("danger-solid") },
+        info: { DEFAULT: token("info"), bg: token("info-bg"), line: token("info-line") },
       },
-      borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
-      },
+      borderColor: { DEFAULT: token("line") },
       fontFamily: {
         sans: ["var(--font-sans)", "Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "Fira Code", "Courier New", "monospace"],

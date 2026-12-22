@@ -7,12 +7,10 @@ import { NEW_CARDS_PER_DAY } from "@/lib/flashcard-queue";
 import {
   Brain,
   BookOpen,
-  Cpu,
-  Layers,
-  Sparkles,
   Zap,
-  Terminal,
 } from "lucide-react";
+import { rich } from "@/components/RichText";
+import { PageHeader, Tabs } from "@/components/PageHeader";
 
 const ALL = "ALL";
 
@@ -38,55 +36,14 @@ export default function CSFundamentalsPage() {
 
   return (
     <div className="px-4 py-6 sm:px-7 lg:px-10 lg:py-9 max-w-[1600px] mx-auto space-y-7 animate-fadeIn">
-      <div className="flex items-center gap-2 text-xs text-[#758890]">
-        <span>YOUR LEARNING</span>
-        <span className="text-[#52636b]">/</span>
-        <span className="font-medium text-[#b2c0bf]">CS fundamentals &amp; flashcards</span>
-      </div>
-
-      {/* Top Header */}
-      <header className="relative overflow-hidden rounded-[22px] border border-[#35483b] bg-[#1a2921] p-6 sm:p-8">
-        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#a5d47b]/10 blur-3xl" />
-        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#b6dca0]">
-              <Brain className="h-4 w-4" /> Active Recall &amp; Systems Depth
-            </p>
-            <h1 className="text-3xl font-semibold tracking-[-0.04em] text-[#f3f8f2] sm:text-4xl">
-              CS Fundamentals &amp; Internals<span className="text-[#c9f27b]">.</span>
-            </h1>
-            <p className="mt-3 text-sm leading-6 text-[#b4c6b7]">
-              Python internals, DSA pattern triggers, Go GMP scheduler, Rust ownership, OS paging/mmap, and AI inference architecture with SM-2 spaced repetition (up to {NEW_CARDS_PER_DAY} new cards/day).
-            </p>
-          </div>
-
-          {/* Tab Switcher */}
-          <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#3a4f44] bg-[#111c19] p-1 text-xs font-semibold">
-            <button
-              onClick={() => setActiveTab("flashcards")}
-              className={`flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 transition ${
-                activeTab === "flashcards"
-                  ? "bg-[#c9f27b] text-[#172418]"
-                  : "text-[#9cb0a7] hover:text-white"
-              }`}
-            >
-              <Brain className="h-3.5 w-3.5 shrink-0" />
-              SM-2 Flashcard Deck
-            </button>
-            <button
-              onClick={() => setActiveTab("deep-dive")}
-              className={`flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 transition ${
-                activeTab === "deep-dive"
-                  ? "bg-[#c9f27b] text-[#172418]"
-                  : "text-[#9cb0a7] hover:text-white"
-              }`}
-            >
-              <BookOpen className="h-3.5 w-3.5 shrink-0" />
-              Curriculum Deep Dive
-            </button>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        title="CS fundamentals"
+        description={`Short guides to language runtimes and operating systems, plus spaced-repetition flashcards. You get up to ${NEW_CARDS_PER_DAY} new cards a day.`}
+        aside={<Tabs label="CS fundamentals sections" value={activeTab} onChange={setActiveTab} items={[
+          { id: "flashcards", label: "Flashcards", icon: Brain, count: FLASHCARDS.length },
+          { id: "deep-dive", label: "Guides", icon: BookOpen, count: CS_MODULES.length },
+        ]} />}
+      />
 
       {/* VIEW 1: SM-2 Spaced Repetition Deck */}
       {activeTab === "flashcards" && (
@@ -97,14 +54,14 @@ export default function CSFundamentalsPage() {
               <button
                 key={name}
                 onClick={() => setSelectedCategory(name)}
-                className={`px-3 py-1.5 rounded-lg border font-mono whitespace-nowrap transition cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg border whitespace-nowrap transition cursor-pointer ${
                   selectedCategory === name
-                    ? "bg-emerald-600 text-white border-emerald-500"
-                    : "bg-[#141e23] text-slate-400 border-[#29363c] hover:border-slate-700"
+                    ? "bg-tint-strong text-accent-soft border-line-accent"
+                    : "bg-panel text-subtle border-line hover:border-line-strong"
                 }`}
               >
                 {name}
-                <span className={`ml-1.5 ${selectedCategory === name ? "text-emerald-100" : "text-slate-600"}`}>{count}</span>
+                <span className={`ml-1.5 ${selectedCategory === name ? "text-accent-soft" : "text-faint"}`}>{count}</span>
               </button>
             ))}
           </div>
@@ -126,41 +83,41 @@ export default function CSFundamentalsPage() {
                   onClick={() => setSelectedModule(mod)}
                   className={`w-full text-left p-4 rounded-xl border transition cursor-pointer ${
                     isSelected
-                      ? "bg-emerald-950/40 border-emerald-500 shadow-md"
-                      : "bg-[#141e23] border-[#29363c] hover:border-slate-700"
+                      ? "bg-tint border-line-accent"
+                      : "bg-panel border-line hover:border-line-strong"
                   }`}
                 >
-                  <div className="text-[10px] font-mono text-emerald-400 uppercase">{mod.category}</div>
-                  <div className="text-sm font-semibold text-slate-200 mt-1">{mod.title}</div>
-                  <p className="text-sm leading-6 text-[#93a5a8] mt-2 line-clamp-2">{mod.summary}</p>
+                  <div className="text-xs font-medium text-accent-soft">{mod.category}</div>
+                  <div className="text-sm font-semibold text-ink mt-1">{mod.title}</div>
+                  <p className="text-sm leading-6 text-subtle mt-2 line-clamp-2">{mod.summary}</p>
                 </button>
               );
             })}
           </div>
 
-          <div className="lg:col-span-8 p-6 rounded-2xl bg-[#141e23] border border-[#29363c] space-y-6">
+          <div className="lg:col-span-8 p-6 rounded-2xl bg-panel border border-line space-y-6">
             <div>
-              <span className="text-xs font-mono text-emerald-400">{selectedModule.category}</span>
-              <h2 className="text-xl font-bold text-white mt-1">{selectedModule.title}</h2>
-              <p className="text-sm text-slate-300 mt-2 leading-relaxed">{selectedModule.summary}</p>
+              <span className="text-xs font-medium text-accent-soft">{selectedModule.category}</span>
+              <h2 className="text-xl font-bold text-ink mt-1">{selectedModule.title}</h2>
+              <p className="text-sm text-body mt-2 leading-relaxed">{selectedModule.summary}</p>
             </div>
 
             <div className="space-y-4">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-200">
-                Key Concepts Breakdown:
+              <div className="text-base font-semibold text-ink">
+                Key concepts
               </div>
               {selectedModule.keyConcepts.map((concept, idx) => (
-                <div key={idx} className="p-4 rounded-xl bg-slate-900/70 border border-[#29363c] space-y-2 text-xs">
-                  <div className="font-bold text-emerald-300 flex items-center gap-2">
-                    <Zap className="w-3.5 h-3.5 text-emerald-400" />
+                <div key={idx} className="p-4 rounded-xl bg-panel border border-line space-y-3 text-sm">
+                  <div className="text-base font-semibold text-ink flex items-center gap-2">
+                    <Zap className="w-3.5 h-3.5 text-accent" />
                     {concept.term}
                   </div>
-                  <div className="text-slate-300 leading-relaxed">
-                    {concept.definition}
+                  <div className="text-body leading-relaxed">
+                    {rich(concept.definition)}
                   </div>
-                  <div className="p-2.5 rounded-lg bg-emerald-950/20 border border-emerald-900/40 text-xs text-emerald-200">
-                    <strong>Interview Significance: </strong>
-                    {concept.interviewSignificance}
+                  <div className="rounded-lg border border-line-strong bg-tint p-3 text-sm leading-6 text-body">
+                    <strong className="text-accent-soft">Why interviewers ask: </strong>
+                    {rich(concept.interviewSignificance)}
                   </div>
                 </div>
               ))}

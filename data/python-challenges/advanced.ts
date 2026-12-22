@@ -1385,7 +1385,7 @@ def _():
 `,
   },
   "memory-gc": {
-    prompt: "Write SessionRegistry(on_evict=None), which remembers sessions (any object with an id attribute) without keeping them alive. add(session) registers it under session.id, get(session_id) returns the session or None once it has been garbage-collected, and len(registry) counts only live sessions. If on_evict is given, call on_evict(session_id) exactly once when a registered session is collected, and make sure that callback holds no reference to the session itself.",
+    prompt: "Write SessionRegistry(on_evict=None), which remembers sessions (any object with an id attribute) without keeping them alive. add(session) registers it under session.id, get(session_id) returns the session or None once it has been garbage-collected, and len(registry) counts only live sessions. If on_evict is given, call on_evict(session_id) exactly once when a registered session is collected (each session is added once), and make sure that callback holds no reference to the session itself.",
     hint: "weakref.WeakValueDictionary handles get and len. For the callback, weakref.finalize(session, on_evict, session.id) passes only the id, not the session.",
     starter: py`
 import weakref

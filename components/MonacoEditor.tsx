@@ -67,7 +67,7 @@ export function MonacoEditor({ eager = false, beforeMount, onMount, options, the
     return () => observer.disconnect();
   }, [visible]);
 
-  return <div ref={ref} className="relative h-full w-full bg-[#0d1419]">
+  return <div ref={ref} className="relative h-full w-full bg-sunken">
     {visible ? <Editor {...props} theme={resolvedTheme} options={fitted} beforeMount={monaco => { configureEditorAssistance(monaco); beforeMount?.(monaco); }} onMount={onMount} /> : props.loading}
   </div>;
 }

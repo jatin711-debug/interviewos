@@ -13,7 +13,7 @@ const ROLE_PRESETS = [
 ];
 
 const field =
-  "w-full rounded-xl border border-[#2d3e3a] bg-[#0e161a] px-3 py-2 text-sm text-[#e4efe8] outline-none placeholder:text-[#657b73] focus:border-[#94b767]";
+  "w-full rounded-xl border border-line bg-sunken px-3 py-2 text-sm text-ink outline-none placeholder:text-faint focus:border-line-accent";
 
 export function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [name, setName] = useState("");
@@ -117,31 +117,31 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
         aria-modal="true"
         aria-label="Workspace settings"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#354840] bg-[#141e23] shadow-2xl shadow-black/70"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-2xl shadow-black/70"
       >
-        <div className="flex items-center justify-between border-b border-[#29363c] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#263826] text-[#c9f27b]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-tint-strong text-accent">
               <Settings className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-sm font-semibold text-[#f1f7f2]">Workspace Settings &amp; Backup</h2>
-              <p className="text-xs text-[#849990]">Personalize your plan and back up browser progress</p>
+              <h2 className="text-sm font-semibold text-ink">Workspace Settings &amp; Backup</h2>
+              <p className="text-xs text-faint">Personalize your plan and back up browser progress</p>
             </div>
           </div>
-          <button onClick={onClose} aria-label="Close settings" className="rounded-lg p-1.5 text-[#849990] hover:bg-[#1f2e2c] hover:text-white">
+          <button onClick={onClose} aria-label="Close settings" className="rounded-lg p-1.5 text-faint hover:bg-raised hover:text-ink">
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <form onSubmit={saveProfile} className="space-y-4 p-5">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#a3b7ae]">Your name</label>
+            <label className="mb-1.5 block text-xs font-medium text-subtle">Your name</label>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Jatin" maxLength={80} className={field} />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#a3b7ae]">Target role / level</label>
+            <label className="mb-1.5 block text-xs font-medium text-subtle">Target role / level</label>
             <input value={targetRole} onChange={(e) => setTargetRole(e.target.value)} maxLength={120} className={field} />
             <div className="mt-2 flex flex-wrap gap-1.5">
               {ROLE_PRESETS.map((preset) => (
@@ -149,10 +149,10 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
                   type="button"
                   key={preset}
                   onClick={() => setTargetRole(preset)}
-                  className={`rounded-md border px-2 py-0.5 text-[11px] transition ${
+                  className={`rounded-md border px-2 py-0.5 text-xs transition ${
                     targetRole === preset
-                      ? "border-[#7ea65f] bg-[#223422] text-[#d9f7b5]"
-                      : "border-[#2a3b37] bg-[#10181d] text-[#8ba097] hover:text-white"
+                      ? "border-line-accent bg-tint-strong text-accent-soft"
+                      : "border-line bg-sunken text-faint hover:text-ink"
                   }`}
                 >
                   {preset}
@@ -162,40 +162,40 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
           </div>
 
           <div>
-            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[#a3b7ae]">
-              <CalendarDays className="h-3.5 w-3.5 text-[#c9f27b]" /> Target interview date
+            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-subtle">
+              <CalendarDays className="h-3.5 w-3.5 text-accent" /> Target interview date
             </label>
             <input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} className={field} />
-            <p className="mt-1 text-[11px] text-[#758a82]">Your dashboard countdown and weekly roadmap automatically re-pace to this date.</p>
+            <p className="mt-1 text-xs text-faint">Your dashboard countdown and weekly roadmap automatically re-pace to this date.</p>
           </div>
 
           <div className="flex justify-end">
             <button
               type="submit"
-              className="rounded-xl bg-[#c9f27b] px-4 py-2 text-xs font-semibold text-[#172418] transition hover:bg-[#dcffa1]"
+              className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover"
             >
               Save settings
             </button>
           </div>
         </form>
 
-        <div className="border-t border-[#29363c] bg-[#10181c] p-5">
-          <p className="text-xs font-semibold text-[#e6f1e8]">Progress backup (localStorage)</p>
-          <p className="mt-1 text-xs text-[#849990]">
-            All solved problems, notes, SM-2 schedules, mock history, and STAR stories stay private in your browser. Export regularly if you switch devices.
+        <div className="border-t border-line bg-sunken p-5">
+          <p className="text-xs font-semibold text-ink">Progress backup (localStorage)</p>
+          <p className="mt-1 text-xs text-faint">
+            All solved problems, notes, review schedules, mock history, and STAR stories stay private in your browser. Export regularly if you switch devices.
           </p>
           <div className="mt-3 flex flex-wrap gap-2.5">
             <button
               type="button"
               onClick={exportBackup}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#3c5442] bg-[#192820] px-3.5 py-2 text-xs font-semibold text-[#d7f5b1] hover:bg-[#23372a]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line-strong bg-tint px-3.5 py-2 text-xs font-semibold text-accent-soft hover:bg-tint-strong"
             >
               <Download className="h-3.5 w-3.5" /> Export JSON backup
             </button>
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2f413c] bg-[#141e23] px-3.5 py-2 text-xs font-medium text-[#b5cabd] hover:border-[#4c6356] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-panel px-3.5 py-2 text-xs font-medium text-body hover:border-line-strong hover:text-ink"
             >
               <Upload className="h-3.5 w-3.5" /> Import JSON backup
             </button>
@@ -206,7 +206,7 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
             <p
               role="status"
               className={`mt-3 flex items-center gap-1.5 text-xs ${
-                status.kind === "ok" ? "text-[#c9f27b]" : "text-amber-300"
+                status.kind === "ok" ? "text-accent" : "text-warn"
               }`}
             >
               {status.kind === "ok" && <CheckCircle2 className="h-3.5 w-3.5" />}

@@ -43,55 +43,55 @@ export function InterviewTimer({ initialMinutes = 35, label = "Timer" }: Intervi
   const isFinished = secondsLeft === 0;
 
   return (
-    <div className="inline-flex items-center gap-2.5 rounded-xl border border-[#2a393c] bg-[#10181d] px-3 py-1.5 font-mono text-xs shadow-sm">
-      <div className="flex items-center gap-1.5 text-[#889e95]">
+    <div className="inline-flex items-center gap-2.5 rounded-xl border border-line bg-sunken px-3 py-1.5 font-mono text-xs shadow-sm">
+      <div className="flex items-center gap-1.5 text-faint">
         <Clock
           className={`h-3.5 w-3.5 ${
             isFinished
-              ? "text-rose-400"
+              ? "text-danger"
               : isActive
                 ? isUrgent
-                  ? "animate-pulse text-amber-400"
-                  : "text-[#c9f27b]"
-                : "text-[#71887f]"
+                  ? "animate-pulse text-warn"
+                  : "text-accent"
+                : "text-faint"
           }`}
         />
-        <span className="hidden font-sans text-[11px] font-medium text-[#9cb0a7] sm:inline">{label}</span>
+        <span className="hidden font-sans text-xs font-medium text-subtle sm:inline">{label}</span>
       </div>
 
       <div
         className={`min-w-[46px] text-center text-sm font-semibold tabular-nums tracking-wider ${
           isFinished || isCritical
-            ? "text-rose-400"
+            ? "text-danger"
             : isUrgent
-              ? "text-amber-300"
+              ? "text-warn"
               : isActive
-                ? "text-[#e4fad0]"
-                : "text-[#eef5ef]"
+                ? "text-ink"
+                : "text-ink"
         }`}
       >
         {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
       </div>
 
-      <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-[#223033] md:block">
+      <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-raised md:block">
         <div
           className={`h-full rounded-full transition-all duration-500 ${
-            isFinished || isCritical ? "bg-rose-400" : isUrgent ? "bg-amber-400" : "bg-[#c9f27b]"
+            isFinished || isCritical ? "bg-danger" : isUrgent ? "bg-warn" : "bg-accent"
           }`}
           style={{ width: `${percentRemaining}%` }}
         />
       </div>
 
-      <div className="hidden items-center gap-0.5 border-l border-[#223035] pl-2 xl:flex">
+      <div className="hidden items-center gap-0.5 border-l border-line pl-2 xl:flex">
         {PRESETS.map((mins) => (
           <button
             key={mins}
             onClick={() => reset(mins)}
             title={`Set timer to ${mins} minutes`}
-            className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold transition ${
+            className={`rounded-md px-1.5 py-0.5 text-xs font-semibold transition ${
               durationMinutes === mins
-                ? "bg-[#243627] text-[#c9f27b]"
-                : "text-[#748b82] hover:bg-[#1a252a] hover:text-[#dceae2]"
+                ? "bg-tint-strong text-accent"
+                : "text-faint hover:bg-raised hover:text-ink"
             }`}
           >
             {mins}m
@@ -99,20 +99,20 @@ export function InterviewTimer({ initialMinutes = 35, label = "Timer" }: Intervi
         ))}
       </div>
 
-      <div className="flex items-center gap-0.5 border-l border-[#223035] pl-1.5">
+      <div className="flex items-center gap-0.5 border-l border-line pl-1.5">
         <button
           onClick={toggle}
           aria-label={isActive ? "Pause timer" : "Start timer"}
           title={isActive ? "Pause timer" : "Start timer"}
-          className="rounded-md p-1 text-[#c9f27b] transition hover:bg-[#1d2b24]"
+          className="rounded-md p-1 text-accent transition hover:bg-tint"
         >
-          {isActive ? <Pause className="h-3.5 w-3.5 text-amber-300" /> : <Play className="h-3.5 w-3.5 fill-current" />}
+          {isActive ? <Pause className="h-3.5 w-3.5 text-warn" /> : <Play className="h-3.5 w-3.5 fill-current" />}
         </button>
         <button
           onClick={() => reset()}
           aria-label="Reset timer"
           title="Reset timer"
-          className="rounded-md p-1 text-[#82978e] transition hover:bg-[#1a262b] hover:text-white"
+          className="rounded-md p-1 text-faint transition hover:bg-raised hover:text-ink"
         >
           <RotateCcw className="h-3 w-3" />
         </button>

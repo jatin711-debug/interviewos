@@ -386,47 +386,47 @@ export function CodeEditor({
       role={focused ? "dialog" : undefined}
       aria-modal={focused || undefined}
       aria-label={focused ? "Code workspace" : undefined}
-      className={`flex flex-col overflow-hidden rounded-2xl border border-[#29363c] bg-[#0d1419] shadow-2xl shadow-black/35 ${
+      className={`flex flex-col overflow-hidden rounded-2xl border border-line bg-sunken shadow-2xl shadow-black/35 ${
         focused ? "fixed inset-2 z-50 sm:inset-4" : fills ? "h-full" : ""
       } ${draggingConsole ? "select-none" : ""}`}
     >
       {/* Editor Header Bar */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#253238] bg-[#141e23] px-3.5 py-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line bg-panel px-3.5 py-2">
         <div className="flex items-center gap-2.5">
           <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#3a4d4c]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#4b6059]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#c9f27b]/80" />
+            <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
+            <span className="h-2.5 w-2.5 rounded-full bg-line-accent" />
+            <span className="h-2.5 w-2.5 rounded-full bg-accent/80" />
           </div>
-          <span className="rounded-md border border-[#2b3b3b] bg-[#0f171c] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#c5d7ce]">
+          <span className="rounded-md border border-line bg-sunken px-2 py-0.5 font-mono text-xs font-semibold text-body">
             Python 3
           </span>
           {draftSaved && (
-            <span className="hidden items-center gap-1 text-[11px] text-[#7e988c] sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#8dc95c]" /> Saved
+            <span className="hidden items-center gap-1 text-xs text-faint sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Saved
             </span>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           {/* Font size stepper */}
-          <div className="hidden items-center rounded-lg border border-[#2a393b] bg-[#0f171c] sm:inline-flex">
+          <div className="hidden items-center rounded-lg border border-line bg-sunken sm:inline-flex">
             <button
               onClick={() => adjustFontSize(-1)}
               disabled={fontSize <= 12}
               title="Decrease editor font size"
               aria-label="Decrease editor font size"
-              className="px-1.5 py-1 text-[#8ea49a] transition hover:text-white disabled:opacity-30"
+              className="px-1.5 py-1 text-faint transition hover:text-ink disabled:opacity-30"
             >
               <Minus className="h-3 w-3" />
             </button>
-            <span className="px-1 font-mono text-[10px] tabular-nums text-[#9eb3aa]">{fontSize}px</span>
+            <span className="px-1 font-mono text-xs tabular-nums text-subtle">{fontSize}px</span>
             <button
               onClick={() => adjustFontSize(1)}
               disabled={fontSize >= 20}
               title="Increase editor font size"
               aria-label="Increase editor font size"
-              className="px-1.5 py-1 text-[#8ea49a] transition hover:text-white disabled:opacity-30"
+              className="px-1.5 py-1 text-faint transition hover:text-ink disabled:opacity-30"
             >
               <Plus className="h-3 w-3" />
             </button>
@@ -435,24 +435,24 @@ export function CodeEditor({
           <button
             onClick={handleCopy}
             title="Copy code"
-            className="flex items-center gap-1 rounded-lg border border-[#2a393b] bg-[#0f171c] px-2 py-1.5 text-xs text-[#9fb3aa] transition hover:border-[#4c6258] hover:text-white"
+            className="flex items-center gap-1 rounded-lg border border-line bg-sunken px-2 py-1.5 text-xs text-subtle transition hover:border-line-strong hover:text-ink"
           >
-            {copied ? <Check className="h-3 w-3 text-[#c9f27b]" /> : <Copy className="h-3 w-3" />}
+            {copied ? <Check className="h-3 w-3 text-accent" /> : <Copy className="h-3 w-3" />}
             <span className="hidden md:inline">{copied ? "Copied" : "Copy"}</span>
           </button>
 
           {confirmReset ? (
-            <div className="inline-flex items-center gap-1 rounded-lg border border-amber-700/60 bg-amber-950/40 px-2 py-1 text-[11px]">
-              <span className="text-amber-200">Reset code?</span>
+            <div className="inline-flex items-center gap-1 rounded-lg border border-warn-line bg-warn-bg px-2 py-1 text-xs">
+              <span className="text-warn">Reset code?</span>
               <button
                 onClick={performReset}
-                className="rounded bg-amber-400/20 px-1.5 py-0.5 font-semibold text-amber-200 hover:bg-amber-400/35"
+                className="rounded bg-warn/20 px-1.5 py-0.5 font-semibold text-warn hover:bg-warn/35"
               >
                 Yes
               </button>
               <button
                 onClick={() => setConfirmReset(false)}
-                className="rounded px-1.5 py-0.5 text-[#a9bdb4] hover:text-white"
+                className="rounded px-1.5 py-0.5 text-subtle hover:text-ink"
               >
                 No
               </button>
@@ -461,7 +461,7 @@ export function CodeEditor({
             <button
               onClick={() => (code === initialCode ? performReset() : setConfirmReset(true))}
               title="Reset to starter code"
-              className="flex items-center gap-1 rounded-lg border border-[#2a393b] bg-[#0f171c] px-2 py-1.5 text-xs text-[#9fb3aa] transition hover:border-[#4c6258] hover:text-white"
+              className="flex items-center gap-1 rounded-lg border border-line bg-sunken px-2 py-1.5 text-xs text-subtle transition hover:border-line-strong hover:text-ink"
             >
               <RotateCcw className="h-3 w-3" />
               <span className="hidden md:inline">Reset</span>
@@ -472,7 +472,7 @@ export function CodeEditor({
             onClick={() => setFocused((value) => !value)}
             aria-pressed={focused}
             title={focused ? "Exit focus mode (Esc)" : "Expand editor fullscreen"}
-            className="flex items-center gap-1 rounded-lg border border-[#2a393b] bg-[#0f171c] px-2 py-1.5 text-xs text-[#9fb3aa] transition hover:border-[#4c6258] hover:text-white"
+            className="flex items-center gap-1 rounded-lg border border-line bg-sunken px-2 py-1.5 text-xs text-subtle transition hover:border-line-strong hover:text-ink"
           >
             {focused ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
             <span className="hidden sm:inline">{focused ? "Exit" : "Focus"}</span>
@@ -481,7 +481,7 @@ export function CodeEditor({
           {isRunning ? (
             <button
               onClick={handleStop}
-              className="flex items-center gap-1.5 rounded-lg border border-rose-700/60 bg-rose-950/50 px-3 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-900/60"
+              className="flex items-center gap-1.5 rounded-lg border border-danger-line bg-danger-bg px-3 py-1.5 text-xs font-semibold text-danger transition hover:bg-danger-bg"
             >
               <Square className="h-3 w-3 fill-current" />
               Stop
@@ -490,11 +490,11 @@ export function CodeEditor({
             <button
               onClick={handleRun}
               title="Run (Ctrl/Cmd+Enter)"
-              className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#c9f27b] px-3 py-1.5 text-xs font-semibold text-[#172418] shadow-sm shadow-[#c9f27b]/15 transition hover:bg-[#dcffa1] active:scale-[0.98]"
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-accent-ink shadow-sm shadow-accent/15 transition hover:bg-accent-hover active:scale-[0.98]"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               <span>{consoleTab === "custom" ? "Run Scratch" : "Run"}</span>
-              <kbd className="hidden rounded bg-[#172418]/15 px-1 py-0.5 font-mono text-[10px] font-bold text-[#172418]/80 sm:inline">
+              <kbd className="hidden rounded bg-tint/15 px-1 py-0.5 font-mono text-xs font-bold text-accent-ink/80 sm:inline">
                 ⌘↵
               </kbd>
             </button>
@@ -513,7 +513,7 @@ export function CodeEditor({
           onMount={(editor, monaco) => {
             editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current());
           }}
-          loading={<div className="p-5 font-mono text-xs text-[#7c9289]">Loading editor…</div>}
+          loading={<div className="p-5 font-mono text-xs text-faint">Loading editor…</div>}
           options={editorOptions}
         />
       </div>
@@ -530,11 +530,11 @@ export function CodeEditor({
           onPointerUp={onConsoleDragEnd}
           onPointerCancel={onConsoleDragEnd}
           onDoubleClick={() => setConsolePct(34)}
-          className="group flex h-2 shrink-0 cursor-row-resize items-center justify-center border-t border-[#223035] bg-[#10181d] transition hover:bg-[#192629]"
+          className="group flex h-2 shrink-0 cursor-row-resize items-center justify-center border-t border-line bg-sunken transition hover:bg-raised"
         >
           <span
             className={`h-0.5 w-12 rounded-full transition ${
-              draggingConsole ? "w-20 bg-[#c9f27b]" : "bg-[#2f4245] group-hover:bg-[#7ea65f]"
+              draggingConsole ? "w-20 bg-accent" : "bg-line-strong group-hover:bg-accent"
             }`}
           />
         </div>
@@ -543,7 +543,7 @@ export function CodeEditor({
       {/* Execution Results Console */}
       <div
         style={fills && !consoleCollapsed ? { height: `${consolePct}%` } : undefined}
-        className={`flex flex-col border-t border-[#223035] bg-[#0a1014] font-mono text-xs ${
+        className={`flex flex-col border-t border-line bg-canvas font-mono text-xs ${
           fills
             ? consoleCollapsed
               ? "shrink-0"
@@ -553,7 +553,7 @@ export function CodeEditor({
               : "min-h-[170px] flex-1"
         }`}
       >
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#1b272c] bg-[#0f171c] px-3.5 py-2 text-[#8ca299]">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line bg-sunken px-3.5 py-2 text-faint">
           <div className="flex items-center gap-1">
             <button
               onClick={() => {
@@ -562,17 +562,17 @@ export function CodeEditor({
               }}
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-sans text-xs font-semibold transition ${
                 consoleTab === "tests"
-                  ? "bg-[#223426] text-[#d7f5b1]"
-                  : "text-[#7d938a] hover:text-white"
+                  ? "bg-tint-strong text-accent-soft"
+                  : "text-faint hover:text-ink"
               }`}
             >
               <Terminal className="h-3.5 w-3.5" /> Test Cases
               {totalCount > 0 && (
                 <span
-                  className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                  className={`rounded-full px-1.5 py-0.5 font-mono text-xs tabular-nums ${
                     output?.testResults?.allPassed
-                      ? "bg-[#c9f27b]/20 text-[#c9f27b]"
-                      : "bg-rose-500/20 text-rose-300"
+                      ? "bg-accent/20 text-accent"
+                      : "bg-danger/20 text-danger"
                   }`}
                 >
                   {passedCount}/{totalCount}
@@ -586,8 +586,8 @@ export function CodeEditor({
               }}
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-sans text-xs font-semibold transition ${
                 consoleTab === "custom"
-                  ? "bg-[#223426] text-[#d7f5b1]"
-                  : "text-[#7d938a] hover:text-white"
+                  ? "bg-tint-strong text-accent-soft"
+                  : "text-faint hover:text-ink"
               }`}
             >
               <FlaskConical className="h-3.5 w-3.5" /> Custom Scratch
@@ -595,7 +595,7 @@ export function CodeEditor({
           </div>
           <div className="flex items-center gap-2">
             {(consoleTab === "tests" ? output?.runtimeMs : customOut?.runtimeMs) !== undefined && (
-              <div className="flex items-center gap-1 tabular-nums text-[#8da398]">
+              <div className="flex items-center gap-1 tabular-nums text-faint">
                 <Clock className="h-3 w-3" />
                 <span>{consoleTab === "tests" ? output?.runtimeMs : customOut?.runtimeMs} ms</span>
               </div>
@@ -604,7 +604,7 @@ export function CodeEditor({
               onClick={() => setConsoleCollapsed((v) => !v)}
               aria-label={consoleCollapsed ? "Expand console" : "Collapse console"}
               title={consoleCollapsed ? "Expand console" : "Collapse console"}
-              className="rounded-md p-1 text-[#7d938a] transition hover:bg-[#1a262b] hover:text-white"
+              className="rounded-md p-1 text-faint transition hover:bg-raised hover:text-ink"
             >
               {consoleCollapsed ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
             </button>
@@ -620,22 +620,22 @@ export function CodeEditor({
                   onChange={(e) => setCustomSnippet(e.target.value)}
                   rows={3}
                   spellCheck={false}
-                  className="w-full resize-y rounded-lg border border-[#263638] bg-[#10181d] p-2.5 font-mono text-xs text-[#dcebe2] outline-none focus:border-[#94b767]"
+                  className="w-full resize-y rounded-lg border border-line bg-sunken p-2.5 font-mono text-xs text-ink outline-none focus:border-line-accent"
                   placeholder="print(Solution().twoSum([3, 3], 6))"
                 />
                 {isRunning && (
-                  <div className="flex items-center gap-2 py-1 text-[#c9f27b]">
-                    <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#c9f27b] border-t-transparent" />
+                  <div className="flex items-center gap-2 py-1 text-accent">
+                    <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent border-t-transparent" />
                     <span>Running in browser Python…</span>
                   </div>
                 )}
                 {customOut?.stdout && (
-                  <pre className="whitespace-pre-wrap rounded-lg border border-[#243432] bg-[#111b1f] p-2.5 text-[#d7e8de]">
+                  <pre className="whitespace-pre-wrap rounded-lg border border-line bg-panel p-2.5 text-body">
                     {customOut.stdout}
                   </pre>
                 )}
                 {customOut?.stderr && (
-                  <pre className="whitespace-pre-wrap rounded-lg border border-rose-900/60 bg-rose-950/30 p-2.5 text-rose-200">
+                  <pre className="whitespace-pre-wrap rounded-lg border border-danger-line bg-danger-bg p-2.5 text-danger">
                     {customOut.stderr}
                   </pre>
                 )}
@@ -643,9 +643,9 @@ export function CodeEditor({
             ) : (
               <>
                 {!output && !isRunning && (
-                  <div className="py-2 font-sans text-xs text-[#738a81]">
+                  <div className="py-2 font-sans text-xs text-faint">
                     Write your solution, then press{" "}
-                    <kbd className="rounded border border-[#2a393c] bg-[#131e24] px-1.5 py-0.5 font-mono text-[10px] text-[#a6bbb2]">
+                    <kbd className="rounded border border-line bg-panel px-1.5 py-0.5 font-mono text-xs text-subtle">
                       Ctrl/Cmd+Enter
                     </kbd>{" "}
                     to run tests.{draftKey ? " Drafts auto-save locally." : ""}
@@ -653,22 +653,22 @@ export function CodeEditor({
                 )}
 
                 {isRunning && (
-                  <div className="flex items-center gap-2 py-3 text-[#c9f27b]">
-                    <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#c9f27b] border-t-transparent" />
+                  <div className="flex items-center gap-2 py-3 text-accent">
+                    <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent border-t-transparent" />
                     <span>Running test cases in browser Python…</span>
                   </div>
                 )}
 
                 {saveError && (
-                  <div role="alert" className="mb-3 font-sans text-amber-300">
+                  <div role="alert" className="mb-3 font-sans text-warn">
                     {saveError}
                   </div>
                 )}
 
                 {rating !== "hidden" && (
-                  <div className="mb-3 rounded-xl border border-[#3d563c] bg-[#16241b] p-3 font-sans animate-fadeIn">
+                  <div className="mb-3 rounded-xl border border-line-strong bg-tint p-3 font-sans animate-fadeIn">
                     {typeof rating === "object" ? (
-                      <p className="text-xs text-[#d6f5b0]">
+                      <p className="text-xs text-accent-soft">
                         Scheduled. Re-solve from scratch on{" "}
                         <span className="font-semibold">
                           {new Date(rating.nextReviewDate).toLocaleDateString("en-CA", {
@@ -681,8 +681,8 @@ export function CodeEditor({
                       </p>
                     ) : (
                       <>
-                        <p className="text-xs font-semibold text-[#d7f5b1]">How did that feel?</p>
-                        <p className="mt-0.5 text-[11px] text-[#92a89c]">
+                        <p className="text-xs font-semibold text-accent-soft">How did that feel?</p>
+                        <p className="mt-0.5 text-xs text-subtle">
                           Your rating schedules when this problem comes back in your spaced review queue.
                         </p>
                         <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
@@ -691,15 +691,15 @@ export function CodeEditor({
                               key={option.label}
                               onClick={() => rate(option.quality)}
                               disabled={rating === "saving"}
-                              className="rounded-lg border border-[#354c3b] bg-[#101a16] px-2.5 py-1.5 text-left transition hover:border-[#c9f27b] disabled:opacity-50"
+                              className="rounded-lg border border-line-strong bg-sunken px-2.5 py-1.5 text-left transition hover:border-accent disabled:opacity-50"
                             >
-                              <span className="block text-xs font-semibold text-[#eef6ef]">{option.label}</span>
-                              <span className="block text-[10px] text-[#8ba297]">{option.hint}</span>
+                              <span className="block text-xs font-semibold text-ink">{option.label}</span>
+                              <span className="block text-xs text-faint">{option.hint}</span>
                             </button>
                           ))}
                         </div>
                         {rating === "error" && (
-                          <p role="alert" className="mt-2 text-[11px] text-amber-300">
+                          <p role="alert" className="mt-2 text-xs text-warn">
                             Could not schedule the review. Try again.
                           </p>
                         )}
@@ -714,12 +714,12 @@ export function CodeEditor({
                       <div className="space-y-2">
                         <div className="flex items-center gap-2 font-sans font-semibold">
                           {output.testResults.allPassed ? (
-                            <span className="flex items-center gap-1.5 text-[#c9f27b]">
+                            <span className="flex items-center gap-1.5 text-accent">
                               <CheckCircle2 className="h-4 w-4" />
                               All {output.testResults.results.length} Test Cases Passed
                             </span>
                           ) : (
-                            <span className="flex items-center gap-1.5 text-rose-400">
+                            <span className="flex items-center gap-1.5 text-danger">
                               <XCircle className="h-4 w-4" />
                               {passedCount} of {output.testResults.results.length} Test Cases Passed
                             </span>
@@ -732,28 +732,28 @@ export function CodeEditor({
                               key={idx}
                               className={`rounded-lg border p-2.5 text-xs ${
                                 res.passed
-                                  ? "border-emerald-800/45 bg-emerald-950/20 text-emerald-200"
-                                  : "border-rose-800/60 bg-rose-950/25 text-rose-200"
+                                  ? "border-success-line bg-success-bg text-success"
+                                  : "border-danger-line bg-danger-bg text-danger"
                               }`}
                             >
                               <div className="flex items-center justify-between font-semibold">
                                 <span>Case {res.testCase}</span>
-                                <span className="text-[11px]">{res.passed ? "PASSED" : "FAILED"}</span>
+                                <span className="text-xs">{res.passed ? "PASSED" : "FAILED"}</span>
                               </div>
                               {res.error && (
-                                <div className="mt-1 font-mono text-[11px] text-rose-300">
+                                <div className="mt-1 font-mono text-xs text-danger">
                                   Runtime Error: {res.error}
                                 </div>
                               )}
                               {!res.passed && res.expected !== undefined && (
-                                <div className="mt-1.5 grid grid-cols-1 gap-1.5 text-[11px] text-[#c7d5ce] sm:grid-cols-2">
-                                  <div className="rounded bg-[#0d1419]/80 px-2 py-1">
-                                    <span className="text-[#7e958b]">Expected: </span>
-                                    <span className="font-mono text-[#c9f27b]">{JSON.stringify(res.expected)}</span>
+                                <div className="mt-1.5 grid grid-cols-1 gap-1.5 text-xs text-body sm:grid-cols-2">
+                                  <div className="rounded bg-sunken/80 px-2 py-1">
+                                    <span className="text-faint">Expected: </span>
+                                    <span className="font-mono text-accent">{JSON.stringify(res.expected)}</span>
                                   </div>
-                                  <div className="rounded bg-[#0d1419]/80 px-2 py-1">
-                                    <span className="text-[#7e958b]">Actual: </span>
-                                    <span className="font-mono text-rose-300">{JSON.stringify(res.actual)}</span>
+                                  <div className="rounded bg-sunken/80 px-2 py-1">
+                                    <span className="text-faint">Actual: </span>
+                                    <span className="font-mono text-danger">{JSON.stringify(res.actual)}</span>
                                   </div>
                                 </div>
                               )}
@@ -764,25 +764,25 @@ export function CodeEditor({
                     )}
 
                     {output.error && (
-                      <div className="flex items-start gap-2 rounded-lg border border-rose-800/70 bg-rose-950/30 p-3 text-rose-200">
-                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                      <div className="flex items-start gap-2 rounded-lg border border-danger-line bg-danger-bg p-3 text-danger">
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
                         <div className="min-w-0 flex-1">
                           <div className="font-sans font-semibold">{output.error}</div>
                           {output.stderr && (
-                            <pre className="mt-2 whitespace-pre-wrap text-[11px] text-rose-200">{output.stderr}</pre>
+                            <pre className="mt-2 whitespace-pre-wrap text-xs text-danger">{output.stderr}</pre>
                           )}
                         </div>
                       </div>
                     )}
 
                     {!output.success && !output.error && output.stderr && (
-                      <pre className="whitespace-pre-wrap rounded-lg bg-rose-950/30 p-3 text-rose-200">{output.stderr}</pre>
+                      <pre className="whitespace-pre-wrap rounded-lg bg-danger-bg p-3 text-danger">{output.stderr}</pre>
                     )}
 
                     {output.stdout && !output.testResults && (
                       <div>
-                        <div className="mb-1 text-[11px] text-[#7f968b]">Standard Output:</div>
-                        <pre className="whitespace-pre-wrap rounded-lg bg-[#111b1f] p-2.5 text-[#d7e8de]">{output.stdout}</pre>
+                        <div className="mb-1 text-xs text-faint">Standard Output:</div>
+                        <pre className="whitespace-pre-wrap rounded-lg bg-panel p-2.5 text-body">{output.stdout}</pre>
                       </div>
                     )}
                   </div>
@@ -799,11 +799,11 @@ export function CodeEditor({
   return (
     <>
       <div
-        className={`flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#344842] bg-[#0d1419] p-6 text-center text-sm text-[#899e94] ${
+        className={`flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong bg-sunken p-6 text-center text-sm text-faint ${
           fills ? "h-full" : "h-[540px]"
         }`}
       >
-        <Maximize2 className="h-5 w-5 text-[#6f857c]" />
+        <Maximize2 className="h-5 w-5 text-faint" />
         Editing in focus mode. Press Esc to return.
       </div>
       {createPortal(

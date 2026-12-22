@@ -39,16 +39,16 @@ export function CodeView({ code, language, label = "Code" }: { code: string; lan
     return { tokens: highlightCode(code, language), guides: indentGuides(lines) };
   }, [code, language]);
 
-  return <div role="region" aria-label={label} tabIndex={0} className="h-full overflow-auto bg-[#0d1419] font-mono text-[12px] leading-[21px] sm:text-[13px] outline-none [font-feature-settings:'liga'_0,'calt'_0] [tab-size:4] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#5a7d62]">
+  return <div role="region" aria-label={label} tabIndex={0} className="h-full overflow-auto bg-sunken font-mono text-xs leading-[21px] sm:text-[13px] outline-none [font-feature-settings:'liga'_0,'calt'_0] [tab-size:4] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-line-accent">
     <div className="flex min-w-max py-[14px]">
-      <div aria-hidden="true" className="sticky left-0 z-[1] w-[38px] shrink-0 select-none bg-[#0d1419] pr-3 text-right tabular-nums text-[#4d6460] sm:w-[56px] sm:pr-5">
+      <div aria-hidden="true" className="sticky left-0 z-[1] w-[38px] shrink-0 select-none bg-sunken pr-3 text-right tabular-nums text-faint sm:w-[56px] sm:pr-5">
         {tokens.map((_, index) => <div key={index}>{index + 1}</div>)}
       </div>
       <div className="relative pr-8">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           {guides.map((level, index) => level > 0 && <div key={index} className="absolute left-0 h-[21px] bg-[linear-gradient(to_right,#1d2b31_1px,transparent_1px)] bg-[length:4ch_100%] bg-repeat-x" style={{ top: index * 21, width: `${level * TAB_SIZE}ch` }} />)}
         </div>
-        <pre className="relative m-0 text-[#e2ece6] [font:inherit] selection:bg-[#2a4536]"><code className="[font:inherit]">{tokens.map((line, index) => <Fragment key={index}>
+        <pre className="relative m-0 text-ink [font:inherit] selection:bg-tint-strong"><code className="[font:inherit]">{tokens.map((line, index) => <Fragment key={index}>
           {line.map((token, part) => <span key={part} style={{ color: token.color }}>{token.text}</span>)}
           {index < tokens.length - 1 ? "\n" : null}
         </Fragment>)}</code></pre>
