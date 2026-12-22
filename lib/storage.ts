@@ -151,7 +151,7 @@ export function recordActivity(state: UserState, now: Date = new Date()): void {
 }
 
 // Older files may predate newer fields; fill them in without touching saved data.
-function normalize(raw: UserState): UserState {
+export function normalizeUserState(raw: UserState): UserState {
   const initial = getInitialState();
   return {
     ...raw,
@@ -177,7 +177,7 @@ export function readUserState(): UserState {
   catch { throw new Error("This browser is blocking site storage, so progress can't be loaded or saved."); }
   if (raw === null) return withDerivedFields(getInitialState());
   try {
-    return withDerivedFields(normalize(JSON.parse(raw)));
+    return withDerivedFields(normalizeUserState(JSON.parse(raw)));
   } catch (err) {
     // Keep unreadable data aside instead of letting the next save overwrite it.
     try { localStorage.setItem(`${STATE_KEY}:corrupt-${Date.now()}`, raw); } catch { /* storage is full */ }

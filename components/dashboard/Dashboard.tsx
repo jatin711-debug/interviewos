@@ -13,6 +13,7 @@ import {
   ChevronDown,
   Code2,
   Database,
+  Download,
   Flame,
   Layers3,
   MessagesSquare,
@@ -23,6 +24,7 @@ import { PageHeader, primaryButton, secondaryButton } from "@/components/PageHea
 import type { DSACategory } from "@/data/dsa/types";
 import { problemProgress } from "@/data/dsa-curriculum";
 import { PATTERN_PLAYBOOKS } from "@/data/dsa-patterns";
+import { backupIsDue, downloadBackup, lastBackupAt, snoozeBackupReminder } from "@/lib/backup";
 import { dueReviews, type ProblemRef } from "@/lib/dsa-review";
 import { countDueCards, type CardRef } from "@/lib/flashcard-queue";
 import { buildRoadmap } from "@/lib/roadmap";
@@ -54,6 +56,7 @@ export function Dashboard({ catalog }: { catalog: DashboardCatalog }) {
   const [state, setState] = useState<UserState | null>(null);
   const [failed, setFailed] = useState(false);
   const [today, setToday] = useState(0);
+  const [backup, setBackup] = useState<"hidden" | "due" | "failed">("hidden");
 
   const loadState = () => {
     apiFetch("/api/state")
@@ -61,7 +64,10 @@ export function Dashboard({ catalog }: { catalog: DashboardCatalog }) {
         if (!response.ok) throw new Error("Unable to load progress");
         return response.json() as Promise<UserState>;
       })
-      .then(setState)
+      .then((next) => {
+        setState(next);
+        setBackup(backupIsDue(next) ? "due" : "hidden");
+      })
       .catch(() => setFailed(true));
   };
 
@@ -152,6 +158,21 @@ export function Dashboard({ catalog }: { catalog: DashboardCatalog }) {
         <p role="alert" className="mt-4 rounded-xl border border-warn-line bg-warn-bg px-4 py-3 text-sm text-warn">
           Couldn’t load your saved progress. Refresh to try again.
         </p>
+      )}
+
+      {backup !== "hidden" && (
+        <section aria-label="Backup reminder" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-warn-line bg-warn-bg px-4 py-3">
+          <p className="min-w-0 flex-1 basis-64 text-sm leading-6 text-body">
+            <span className="font-semibold text-ink">Back up your progress.</span>{" "}
+            {backup === "failed"
+              ? "The backup could not be created. Try again from Settings."
+              : `It’s saved in this browser only, and ${lastBackupAt() ? "you have practised since your last backup." : "you don’t have a backup yet."}`}
+          </p>
+          <div className="flex flex-wrap gap-2.5">
+            <button type="button" onClick={() => { try { downloadBackup(); } catch { setBackup("failed"); } }} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-accent-ink hover:bg-accent-hover"><Download className="h-3.5 w-3.5" /> Back up now</button>
+            <button type="button" onClick={snoozeBackupReminder} className="rounded-lg border border-line-strong px-3.5 py-2 text-xs font-medium text-body hover:text-ink">Remind me in a week</button>
+          </div>
+        </section>
       )}
 
       {/* KPI Strip */}

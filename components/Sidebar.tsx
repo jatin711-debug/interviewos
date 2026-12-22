@@ -28,6 +28,7 @@ import { readCollapsed, writeCollapsed } from "@/lib/ui-prefs";
 import { apiFetch } from "@/lib/local-api";
 import { CommandPalette } from "@/components/CommandPalette";
 import { SettingsModal } from "@/components/SettingsModal";
+import { backupIsDue, protectStorageQuietly, restoredNoticeWaiting } from "@/lib/backup";
 
 const groups = [
   {
@@ -73,6 +74,7 @@ export function Sidebar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [backupDue, setBackupDue] = useState(false);
   const current = items.find((item) => item.href === pathname);
 
   useLayoutEffect(() => {
@@ -91,13 +93,22 @@ export function Sidebar() {
         if (!response.ok) throw new Error("Unable to load profile");
         return response.json() as Promise<UserState>;
       })
-      .then((state) => setProfile(state.profile))
+      .then((state) => {
+        setProfile(state.profile);
+        setBackupDue(backupIsDue(state));
+        void protectStorageQuietly(state);
+      })
       .catch(() => {});
   };
 
   useEffect(() => {
     refreshProfile();
   }, [pathname]);
+
+  // A restore reloads the page; show its result where it was started.
+  useEffect(() => {
+    if (restoredNoticeWaiting()) setSettingsOpen(true);
+  }, []);
 
   // Global Cmd/Ctrl+K shortcut + custom workspace modal/state events
   useEffect(() => {
@@ -354,7 +365,7 @@ export function Sidebar() {
               <p className="text-[13px] font-semibold text-ink">
                 {days ?? "—"} <span className="font-normal text-subtle">days to go</span>
               </p>
-              <p className="truncate text-xs text-faint">Target · {targetDate}</p>
+              <p className={`truncate text-xs ${backupDue ? "text-warn" : "text-faint"}`}>{backupDue ? "Backup recommended" : `Target · ${targetDate}`}</p>
             </div>
             <Settings className="h-3.5 w-3.5 shrink-0 text-faint group-hover:text-accent sidebar-collapsed:hidden" />
             <span className="hidden text-sm font-semibold leading-5 text-ink sidebar-collapsed:block">{days ?? "—"}</span>

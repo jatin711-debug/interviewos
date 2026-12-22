@@ -61,7 +61,7 @@ export function CommandPalette({
       { id: "act-patterns", label: "Open the pattern lab", subtitle: "Train which pattern to pick without spoilers", group: "Quick Actions", href: "/dsa?view=patterns" },
       { id: "act-mock", label: "Start a mock interview", subtitle: "35-min timed coding screen with category hidden", group: "Quick Actions", href: "/dsa?view=mock", badge: "35m" },
       { id: "act-review", label: "Open the review queue", subtitle: "Re-solve due DSA problems from scratch", group: "Quick Actions", href: "/dsa?view=review" },
-      { id: "act-settings", label: "Settings and backup", subtitle: "Edit target role, interview date, or export/import JSON", group: "Quick Actions", action: () => { onClose(); onOpenSettings(); } },
+      { id: "act-settings", label: "Settings and backup", subtitle: "Edit your role and interview date, or back up and restore your data", group: "Quick Actions", action: () => { onClose(); onOpenSettings(); } },
       { id: "nav-home", label: "Overview", subtitle: "Progress, heatmap, weak patterns & roadmap", group: "Workspace", href: "/" },
       { id: "nav-dsa", label: "DSA practice", subtitle: `${DSA_PROBLEM_SUMMARIES.length} coding problems with browser Python`, group: "Workspace", href: "/dsa" },
       { id: "nav-ds-course", label: "Data structures & algorithms", subtitle: "Interactive visualizers and guided lessons", group: "Workspace", href: "/ds-course" },
