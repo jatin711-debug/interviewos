@@ -12,10 +12,55 @@ const snippets = [
   { label: "try", detail: "Try / except", insertText: "try:\n\t${1:pass}\nexcept ${2:Exception} as ${3:error}:\n\t${0:pass}" },
 ];
 
+export const INTERVIEWOS_MONACO_THEME = "interviewos-dark";
+
 /** Register once per Monaco instance, even when several editors are mounted. */
 export function configureEditorAssistance(monaco: Monaco) {
   if (configured.has(monaco)) return;
   configured.add(monaco);
+  monaco.editor.defineTheme(INTERVIEWOS_MONACO_THEME, {
+    base: "vs-dark",
+    inherit: true,
+    rules: [
+      { token: "", foreground: "e2ece6", background: "0d1419" },
+      { token: "comment", foreground: "647f76", fontStyle: "italic" },
+      { token: "keyword", foreground: "7dd3fc" },
+      { token: "keyword.flow", foreground: "93c5fd" },
+      { token: "string", foreground: "f2b880" },
+      { token: "string.escape", foreground: "fcd34d" },
+      { token: "number", foreground: "c9f27b" },
+      { token: "number.hex", foreground: "86efac" },
+      { token: "type", foreground: "6ee7b7" },
+      { token: "tag", foreground: "86efac" },
+      { token: "delimiter", foreground: "9fb5ac" },
+      { token: "invalid", foreground: "fb7185" },
+    ],
+    colors: {
+      "editor.background": "#0d1419",
+      "editor.foreground": "#e2ece6",
+      "editorCursor.foreground": "#c9f27b",
+      "editor.lineHighlightBackground": "#141f25",
+      "editor.lineHighlightBorder": "#1d2c32",
+      "editor.selectionBackground": "#2a4536",
+      "editor.inactiveSelectionBackground": "#1d3028",
+      "editorLineNumber.foreground": "#4d6460",
+      "editorLineNumber.activeForeground": "#c9f27b",
+      "editorIndentGuide.background1": "#1d2b31",
+      "editorIndentGuide.activeBackground1": "#3b564b",
+      "editorWidget.background": "#141e23",
+      "editorWidget.border": "#29363c",
+      "editorSuggestWidget.background": "#121b20",
+      "editorSuggestWidget.border": "#29363c",
+      "editorSuggestWidget.selectedBackground": "#233626",
+      "editorSuggestWidget.highlightForeground": "#c9f27b",
+      "editorHoverWidget.background": "#141e23",
+      "editorHoverWidget.border": "#2d3f42",
+      "editorGutter.background": "#0d1419",
+      "scrollbarSlider.background": "#2b3c4180",
+      "scrollbarSlider.hoverBackground": "#3d555baa",
+      "scrollbarSlider.activeBackground": "#4d6a63cc",
+    },
+  });
   monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({ noSyntaxValidation: false, noSemanticValidation: false });
   monaco.languages.typescript.javascriptDefaults.setCompilerOptions({ allowJs: true, checkJs: true, allowNonTsExtensions: true, noEmit: true, target: monaco.languages.typescript.ScriptTarget.Latest });
   monaco.languages.registerCompletionItemProvider("python", {

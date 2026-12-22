@@ -49,9 +49,13 @@ class Solution:
 `,
     testCases: [
       { id: 1, inputDesc: "root = [2,1,3]", expectedDesc: "[2,3,1]", args: [[2,1,3]], expected: [2,3,1] },
+      { id: 2, inputDesc: "root = [4,2,7,1,3,6,9]", expectedDesc: "[4,7,2,9,6,3,1]", args: [[4,2,7,1,3,6,9]], expected: [4,7,2,9,6,3,1] },
+      { id: 3, inputDesc: "root = []", expectedDesc: "[]", args: [[]], expected: [] },
     ],
     runWrapper: (userCode: string) => `
 import sys, json
+from collections import deque
+from typing import Optional
 
 class TreeNode:
     def __init__(self, val=0, left=None, right=None):
@@ -59,18 +63,46 @@ class TreeNode:
         self.left = left
         self.right = right
 
-from typing import Optional
+def __build(vals):
+    if not vals or vals[0] is None: return None
+    root = TreeNode(vals[0]); q = deque([root]); i = 1
+    while q and i < len(vals):
+        n = q.popleft()
+        if vals[i] is not None: n.left = TreeNode(vals[i]); q.append(n.left)
+        i += 1
+        if i < len(vals):
+            if vals[i] is not None: n.right = TreeNode(vals[i]); q.append(n.right)
+            i += 1
+    return root
+
+def __dump(root):
+    if not root: return []
+    out, q = [], deque([root])
+    while q:
+        n = q.popleft()
+        if n: out.append(n.val); q.append(n.left); q.append(n.right)
+        else: out.append(None)
+    while out and out[-1] is None: out.pop()
+    return out
+
 ${userCode}
 
-root = TreeNode(2, TreeNode(1), TreeNode(3))
+cases = [
+    ([2,1,3], [2,3,1]),
+    ([4,2,7,1,3,6,9], [4,7,2,9,6,3,1]),
+    ([], []),
+]
 sol = Solution()
-inv = sol.invertTree(root)
-passed = (inv.val == 2 and inv.left.val == 3 and inv.right.val == 1)
+results = []
+for i, (inp, exp) in enumerate(cases):
+    try:
+        actual = __dump(sol.invertTree(__build(inp)))
+        results.append({"testCase": i + 1, "passed": actual == exp, "actual": actual, "expected": exp})
+    except Exception as exc:
+        results.append({"testCase": i + 1, "passed": False, "error": str(exc)})
 
 print("JSON_OUTPUT_START")
-print(json.dumps({"allPassed": passed, "results": [
-    {"testCase": 1, "passed": passed, "actual": [inv.val, inv.left.val, inv.right.val], "expected": [2, 3, 1]}
-]}))
+print(json.dumps({"allPassed": all(r["passed"] for r in results), "results": results}))
 print("JSON_OUTPUT_END")
 `,
   },
@@ -297,9 +329,12 @@ class Solution:
 `,
     testCases: [
       { id: 1, inputDesc: "root=[6,2,8,0,4,7,9], p=2, q=8", expectedDesc: "6", args: [], expected: 6 },
+      { id: 2, inputDesc: "root=[6,2,8,0,4,7,9], p=2, q=4", expectedDesc: "2", args: [], expected: 2 },
+      { id: 3, inputDesc: "root=[6,2,8,0,4,7,9], p=7, q=9", expectedDesc: "8", args: [], expected: 8 },
     ],
     runWrapper: (userCode: string) => `
 import sys, json
+from typing import Optional
 
 class TreeNode:
     def __init__(self, x):
@@ -307,22 +342,25 @@ class TreeNode:
         self.left = None
         self.right = None
 
-from typing import Optional
 ${userCode}
 
-root = TreeNode(6)
-p = TreeNode(2)
-q = TreeNode(8)
-root.left = p
-root.right = q
+n6, n2, n8, n0, n4, n7, n9 = [TreeNode(v) for v in (6, 2, 8, 0, 4, 7, 9)]
+n6.left, n6.right = n2, n8
+n2.left, n2.right = n0, n4
+n8.left, n8.right = n7, n9
+
 sol = Solution()
-lca = sol.lowestCommonAncestor(root, p, q)
-passed = (lca.val == 6)
+results = []
+for i, (p, q, exp) in enumerate([(n2, n8, 6), (n2, n4, 2), (n7, n9, 8)]):
+    try:
+        lca = sol.lowestCommonAncestor(n6, p, q)
+        actual = lca.val if lca is not None else None
+        results.append({"testCase": i + 1, "passed": actual == exp, "actual": actual, "expected": exp})
+    except Exception as exc:
+        results.append({"testCase": i + 1, "passed": False, "error": str(exc)})
 
 print("JSON_OUTPUT_START")
-print(json.dumps({"allPassed": passed, "results": [
-    {"testCase": 1, "passed": passed, "actual": lca.val, "expected": 6}
-]}))
+print(json.dumps({"allPassed": all(r["passed"] for r in results), "results": results}))
 print("JSON_OUTPUT_END")
 `,
   },

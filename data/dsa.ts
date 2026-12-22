@@ -20,8 +20,9 @@ import { STRUCTURE_PROBLEMS } from "./dsa/structures";
 import { FOUNDATIONS_PLUS_PROBLEMS } from "./dsa/foundations_plus";
 import { HARD_PLUS_PROBLEMS } from "./dsa/hard_plus";
 import { ADVANCED_PROBLEMS } from "./dsa/advanced";
+import { SENIOR_ESSENTIALS_PROBLEMS } from "./dsa/senior_essentials";
 
-export type { DSAProblem, TestCase, DSACategory };
+export type { DSAProblem, DSAProblemSummary, TestCase, DSACategory } from "./dsa/types";
 
 export const DSA_PROBLEMS: DSAProblem[] = [
   ...ARRAYS_HASHING_PROBLEMS,
@@ -45,4 +46,6 @@ export const DSA_PROBLEMS: DSAProblem[] = [
   ...FOUNDATIONS_PLUS_PROBLEMS,
   ...HARD_PLUS_PROBLEMS,
   ...ADVANCED_PROBLEMS,
+  ...SENIOR_ESSENTIALS_PROBLEMS,
 ];
+

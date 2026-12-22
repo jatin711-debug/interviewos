@@ -96,6 +96,25 @@ function updateState(body: Body): Response {
     state.pythonCourse = course;
   }
 
+  if (isRecord(body.dsCourse)) {
+    const incoming = body.dsCourse;
+    const course = { ...state.dsCourse, completed: state.dsCourse?.completed ?? [], passed: { ...(state.dsCourse?.passed ?? {}) } };
+    if (Array.isArray(incoming.completed)) {
+      course.completed = [...new Set(incoming.completed.filter((id): id is string => text(id, 200)))];
+      practiced = true;
+    }
+    if (text(incoming.current, 200)) course.current = incoming.current;
+    if (isRecord(incoming.passed)) {
+      for (const [id, value] of Object.entries(incoming.passed)) {
+        if (id.length <= 200 && isRecord(value) && text(value.passedAt, 40) && text(value.code, 100_000)) {
+          course.passed[id] = { passedAt: value.passedAt, code: value.code };
+          practiced = true;
+        }
+      }
+    }
+    state.dsCourse = course;
+  }
+
   if (body.mockSession !== undefined) {
     const session = isRecord(body.mockSession) ? pickMockSession(body.mockSession) : null;
     if (!session) return json({ error: "Invalid mock session." }, 400);

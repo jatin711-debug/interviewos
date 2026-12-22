@@ -62,3 +62,15 @@ export interface DSAProblem {
   testCases: TestCase[];
   runWrapper: (userCode: string) => string;
 }
+
+/** Lightweight metadata kept in the initial client bundle; full problem data loads lazily per chunk. */
+export interface DSAProblemSummary {
+  id: string;
+  title: string;
+  slug: string;
+  level: number;
+  category: DSACategory;
+  difficulty: "Easy" | "Medium" | "Hard";
+  chunk: string;
+}
+

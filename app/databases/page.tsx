@@ -45,52 +45,61 @@ export default function DatabaseInternalsPage() {
   }
 
   return (
-    <div className="px-4 py-6 sm:px-7 lg:px-10 lg:py-9 max-w-[1500px] mx-auto space-y-8 animate-fadeIn">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#29363c]">
-        <div>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-            <span className="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 font-mono text-xs font-semibold">
-              PILLAR 4
-            </span>
-            <h1 className="text-2xl font-bold text-white tracking-tight">Database Internals Lab</h1>
-          </div>
-          <p className="text-sm leading-6 text-[#93a5a8] mt-2">
-            ACID isolation anomalies, B-Tree vs LSM-Tree storage engines (PostgreSQL vs PebbleDB), WAL &amp; Group Commit, Raft Consensus, and SQL vs NoSQL decision matrix, plus graded SQL practice for interview-style queries.
-          </p>
-        </div>
-
-        {/* Tab switch */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-900/90 border border-[#29363c] rounded-xl text-xs font-medium">
-          <button
-            onClick={() => openTab("topics")}
-            className={`px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "topics" ? "bg-teal-600 text-white shadow" : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <HardDrive className="w-3.5 h-3.5" />
-            Core Storage Internals
-          </button>
-          <button
-            onClick={() => openTab("matrix")}
-            className={`px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "matrix" ? "bg-teal-600 text-white shadow" : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Table className="w-3.5 h-3.5" />
-            SQL vs NoSQL Matrix
-          </button>
-          <button
-            onClick={() => openTab("sql")}
-            className={`px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "sql" ? "bg-teal-600 text-white shadow" : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Code2 className="w-3.5 h-3.5" />
-            SQL Practice
-          </button>
-        </div>
+    <div className="px-4 py-6 sm:px-7 lg:px-10 lg:py-9 max-w-[1600px] mx-auto space-y-7 animate-fadeIn">
+      <div className="flex items-center gap-2 text-xs text-[#758890]">
+        <span>YOUR LEARNING</span>
+        <span className="text-[#52636b]">/</span>
+        <span className="font-medium text-[#b2c0bf]">Database internals &amp; SQL</span>
       </div>
+
+      {/* Top Header */}
+      <header className="relative overflow-hidden rounded-[22px] border border-[#35483b] bg-[#1a2921] p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#a5d47b]/10 blur-3xl" />
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#b6dca0]">
+              <Database className="h-4 w-4" /> Storage, Transactions &amp; SQL Lab
+            </p>
+            <h1 className="text-3xl font-semibold tracking-[-0.04em] text-[#f3f8f2] sm:text-4xl">
+              Database Internals<span className="text-[#c9f27b]">.</span>
+            </h1>
+            <p className="mt-3 text-sm leading-6 text-[#b4c6b7]">
+              ACID isolation anomalies, B-Tree vs LSM-Tree storage engines, WAL &amp; Group Commit, Raft Consensus, SQL vs NoSQL trade-offs, and graded SQL interview queries.
+            </p>
+          </div>
+
+          {/* Tab switch */}
+          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#3a4f44] bg-[#111c19] p-1 text-xs font-semibold">
+            <button
+              onClick={() => openTab("topics")}
+              className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 transition ${
+                activeTab === "topics" ? "bg-[#c9f27b] text-[#172418]" : "text-[#9cb0a7] hover:text-white"
+              }`}
+            >
+              <HardDrive className="h-3.5 w-3.5" />
+              Storage Internals
+            </button>
+            <button
+              onClick={() => openTab("matrix")}
+              className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 transition ${
+                activeTab === "matrix" ? "bg-[#c9f27b] text-[#172418]" : "text-[#9cb0a7] hover:text-white"
+              }`}
+            >
+              <Table className="h-3.5 w-3.5" />
+              SQL vs NoSQL
+            </button>
+            <button
+              onClick={() => openTab("sql")}
+              className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 transition ${
+                activeTab === "sql" ? "bg-[#c9f27b] text-[#172418]" : "text-[#9cb0a7] hover:text-white"
+              }`}
+            >
+              <Code2 className="h-3.5 w-3.5" />
+              SQL Practice
+            </button>
+          </div>
+        </div>
+      </header>
 
       {/* VIEW 1: Core Storage Topics */}
       {activeTab === "topics" && (

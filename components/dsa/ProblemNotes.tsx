@@ -50,8 +50,9 @@ export function ProblemNotes({ problemId, initialNotes = "", onChange }: { probl
   }, [problemId]);
 
   const label = { idle: "", pending: "Unsaved changes…", saving: "Saving…", saved: "Saved", error: "Couldn’t save. Keep typing to retry." }[status];
-  return <div className="border-t border-slate-800 p-5">
-    <div className="mb-2 flex items-center justify-between gap-3"><label htmlFor={`notes-${problemId}`} className="flex items-center gap-2 text-sm font-semibold text-slate-200"><NotebookPen className="h-4 w-4 text-[#c9f27b]" /> Your notes</label><span role="status" className={`text-[11px] ${status === "error" ? "text-amber-300" : "text-slate-500"}`}>{label}</span></div>
-    <textarea id={`notes-${problemId}`} value={notes} onChange={event => change(event.target.value)} maxLength={20_000} rows={4} placeholder="Approach in your own words, the invariant, edge cases you missed…" className="w-full resize-y rounded-lg border border-slate-700/80 bg-[#111827] px-3 py-2.5 text-sm leading-6 text-slate-200 outline-none placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+  return <div className="border-t border-[#29363c] p-5">
+    <div className="mb-2 flex items-center justify-between gap-3"><label htmlFor={`notes-${problemId}`} className="flex items-center gap-2 text-sm font-semibold text-[#e6f0e9]"><NotebookPen className="h-4 w-4 text-[#c9f27b]" /> Your notes</label><span role="status" className={`text-[11px] ${status === "error" ? "text-amber-300" : "text-[#7c9289]"}`}>{label}</span></div>
+    <textarea id={`notes-${problemId}`} value={notes} onChange={event => change(event.target.value)} maxLength={20_000} rows={4} placeholder="Approach in your own words, the invariant, edge cases you missed…" className="w-full resize-y rounded-xl border border-[#2d3e3a] bg-[#0e161a] px-3 py-2.5 text-sm leading-6 text-[#e4efe8] outline-none placeholder:text-[#62776f] focus:border-[#94b767]" />
   </div>;
 }
+

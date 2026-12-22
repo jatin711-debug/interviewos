@@ -27,6 +27,12 @@ export interface PythonCourseProgress {
   exercises?: Record<string, { passedAt: string; code: string }>; // key: lesson id
 }
 
+export interface DsCourseProgress {
+  completed: string[];
+  current?: string;
+  passed?: Record<string, { code: string; passedAt: string }>;
+}
+
 export interface MockSession {
   id: string;
   problemId: string;
@@ -77,6 +83,7 @@ export interface UserState {
   starStories: StarStory[];
   studyNotes: Record<string, string>; // key: topicId
   pythonCourse?: PythonCourseProgress;
+  dsCourse?: DsCourseProgress;
   activityDates?: string[]; // local YYYY-MM-DD days with activity; drives the streak
   mockSessions?: MockSession[];
 }
@@ -87,8 +94,8 @@ export function getInitialState(): UserState {
   return {
     profile: {
       name: "",
-      targetRole: "Software Engineer",
-      // A 16-week plan by default; profile fields can be updated through the state API in lib/local-api.ts.
+      targetRole: "Senior Software Engineer (4+ YoE)",
+      // A 16-week plan by default; profile fields can be updated through the Settings modal or state API.
       targetDate: new Date(Date.now() + 16 * 7 * 86_400_000).toISOString().slice(0, 10) + "T00:00:00.000Z",
       targetLocation: "",
       currentStreak: 0,
@@ -99,6 +106,7 @@ export function getInitialState(): UserState {
     starStories: [],
     studyNotes: {},
     pythonCourse: { completed: [] },
+    dsCourse: { completed: [], passed: {} },
     activityDates: [],
     mockSessions: [],
   };
@@ -153,6 +161,11 @@ function normalize(raw: UserState): UserState {
     starStories: Array.isArray(raw.starStories) ? raw.starStories : [],
     studyNotes: raw.studyNotes ?? {},
     pythonCourse: { ...raw.pythonCourse, completed: Array.isArray(raw.pythonCourse?.completed) ? raw.pythonCourse.completed : [] },
+    dsCourse: {
+      ...raw.dsCourse,
+      completed: Array.isArray(raw.dsCourse?.completed) ? raw.dsCourse.completed : [],
+      passed: raw.dsCourse?.passed && typeof raw.dsCourse.passed === "object" && !Array.isArray(raw.dsCourse.passed) ? raw.dsCourse.passed : {},
+    },
     activityDates: Array.isArray(raw.activityDates) ? raw.activityDates.filter(day => /^\d{4}-\d{2}-\d{2}$/.test(day)) : [],
     mockSessions: Array.isArray(raw.mockSessions) ? raw.mockSessions : [],
   };

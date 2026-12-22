@@ -8,72 +8,113 @@ interface InterviewTimerProps {
   label?: string;
 }
 
-export function InterviewTimer({ initialMinutes = 35, label = "Interview Timer" }: InterviewTimerProps) {
-  const totalSeconds = initialMinutes * 60;
+const PRESETS = [25, 35, 45] as const;
+
+export function InterviewTimer({ initialMinutes = 35, label = "Timer" }: InterviewTimerProps) {
+  const [durationMinutes, setDurationMinutes] = useState(initialMinutes);
+  const totalSeconds = durationMinutes * 60;
   const [secondsLeft, setSecondsLeft] = useState(totalSeconds);
   const [isActive, setIsActive] = useState(false);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (isActive && secondsLeft > 0) {
-      interval = setInterval(() => {
-        setSecondsLeft((prev) => prev - 1);
-      }, 1000);
-    } else if (secondsLeft === 0) {
+    if (!isActive) return;
+    if (secondsLeft <= 0) {
       setIsActive(false);
+      return;
     }
+    const interval = setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
     return () => clearInterval(interval);
   }, [isActive, secondsLeft]);
 
-  const toggle = () => setIsActive(!isActive);
-  const reset = () => {
+  const toggle = () => setIsActive((v) => !v);
+  const reset = (mins = durationMinutes) => {
     setIsActive(false);
-    setSecondsLeft(totalSeconds);
+    setDurationMinutes(mins);
+    setSecondsLeft(mins * 60);
   };
 
   const minutes = Math.floor(secondsLeft / 60);
   const seconds = secondsLeft % 60;
-  const percentRemaining = (secondsLeft / totalSeconds) * 100;
-  const isUrgent = secondsLeft < 300; // Under 5 mins
+  const percentRemaining = totalSeconds > 0 ? (secondsLeft / totalSeconds) * 100 : 0;
+  const isCritical = secondsLeft > 0 && secondsLeft < 60;
+  const isUrgent = secondsLeft > 0 && secondsLeft < 300;
+  const isFinished = secondsLeft === 0;
 
   return (
-    <div className="flex items-center gap-3 bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-1.5 shadow-sm text-xs font-mono">
-      <div className="flex items-center gap-1.5 text-slate-400">
-        <Clock className={`w-3.5 h-3.5 ${isActive ? "text-blue-400 animate-pulse" : ""}`} />
-        <span className="hidden sm:inline font-sans font-medium text-slate-300">{label}:</span>
+    <div className="inline-flex items-center gap-2.5 rounded-xl border border-[#2a393c] bg-[#10181d] px-3 py-1.5 font-mono text-xs shadow-sm">
+      <div className="flex items-center gap-1.5 text-[#889e95]">
+        <Clock
+          className={`h-3.5 w-3.5 ${
+            isFinished
+              ? "text-rose-400"
+              : isActive
+                ? isUrgent
+                  ? "animate-pulse text-amber-400"
+                  : "text-[#c9f27b]"
+                : "text-[#71887f]"
+          }`}
+        />
+        <span className="hidden font-sans text-[11px] font-medium text-[#9cb0a7] sm:inline">{label}</span>
       </div>
 
       <div
-        className={`font-semibold tracking-wider text-sm ${
-          isUrgent ? "text-amber-400 font-bold animate-pulse" : "text-slate-100"
+        className={`min-w-[46px] text-center text-sm font-semibold tabular-nums tracking-wider ${
+          isFinished || isCritical
+            ? "text-rose-400"
+            : isUrgent
+              ? "text-amber-300"
+              : isActive
+                ? "text-[#e4fad0]"
+                : "text-[#eef5ef]"
         }`}
       >
         {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
       </div>
 
-      <div className="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden hidden md:block">
+      <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-[#223033] md:block">
         <div
-          className={`h-full transition-all duration-500 rounded-full ${
-            isUrgent ? "bg-amber-500" : "bg-blue-500"
+          className={`h-full rounded-full transition-all duration-500 ${
+            isFinished || isCritical ? "bg-rose-400" : isUrgent ? "bg-amber-400" : "bg-[#c9f27b]"
           }`}
           style={{ width: `${percentRemaining}%` }}
         />
       </div>
 
-      <div className="flex items-center gap-1 ml-1">
+      <div className="hidden items-center gap-0.5 border-l border-[#223035] pl-2 xl:flex">
+        {PRESETS.map((mins) => (
+          <button
+            key={mins}
+            onClick={() => reset(mins)}
+            title={`Set timer to ${mins} minutes`}
+            className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold transition ${
+              durationMinutes === mins
+                ? "bg-[#243627] text-[#c9f27b]"
+                : "text-[#748b82] hover:bg-[#1a252a] hover:text-[#dceae2]"
+            }`}
+          >
+            {mins}m
+          </button>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-0.5 border-l border-[#223035] pl-1.5">
         <button
           onClick={toggle}
-          title={isActive ? "Pause Timer" : "Start Timer"}
-          className="p-1 rounded hover:bg-slate-800 text-slate-300 hover:text-white transition-colors"
+          aria-label={isActive ? "Pause timer" : "Start timer"}
+          title={isActive ? "Pause timer" : "Start timer"}
+          className="rounded-md p-1 text-[#c9f27b] transition hover:bg-[#1d2b24]"
         >
-          {isActive ? <Pause className="w-3.5 h-3.5 text-amber-400" /> : <Play className="w-3.5 h-3.5 text-emerald-400" />}
+          {isActive ? <Pause className="h-3.5 w-3.5 text-amber-300" /> : <Play className="h-3.5 w-3.5 fill-current" />}
         </button>
         <button
-          onClick={reset}
-          title="Reset Timer"
-          className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-colors"
+          onClick={() => reset()}
+          aria-label="Reset timer"
+          title="Reset timer"
+          className="rounded-md p-1 text-[#82978e] transition hover:bg-[#1a262b] hover:text-white"
         >
-          <RotateCcw className="w-3 h-3" />
+          <RotateCcw className="h-3 w-3" />
         </button>
       </div>
     </div>

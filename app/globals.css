@@ -33,17 +33,27 @@ html[data-sidebar="collapsed"] { --sidebar-w: 4.25rem; }
 
 body {
   background-color: #0c1217;
+  background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(154, 214, 118, 0.055), transparent 70%);
+  background-attachment: fixed;
   color: #e6eeeb;
-  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeIn {
+  animation: fadeIn 0.22s ease-out;
 }
 
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid #c9f27b;
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
-::selection { background: #c9f27b55; color: #f5fff1; }
+::selection { background: #c9f27b44; color: #f5fff1; }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
@@ -52,16 +62,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 ::-webkit-scrollbar-track {
-  background: #111a20;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #34434a;
-  border-radius: 3px;
+  background: #2b3c42;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #425b5a;
 }
 
 /* ---- Data structures & algorithms visualizer (components/ds-viz) ---- */
@@ -75,6 +85,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .dsviz-flow { stroke-dasharray: 7 4; animation: dsviz-flow 0.7s linear infinite; }
 .dsviz-move { transition: left 0.55s cubic-bezier(0.65, 0, 0.35, 1), top 0.55s cubic-bezier(0.65, 0, 0.35, 1); }
 @media (prefers-reduced-motion: reduce) {
-  .dsviz-pop, .dsviz-enter, .dsviz-fade, .dsviz-flow { animation: none !important; }
+  .animate-fadeIn, .dsviz-pop, .dsviz-enter, .dsviz-fade, .dsviz-flow { animation: none !important; }
   .dsviz-move { transition: none !important; }
 }
+

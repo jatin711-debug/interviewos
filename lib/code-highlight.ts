@@ -83,10 +83,10 @@ const GO: Record<string, Rule[]> = {
 
 const GRAMMARS: Record<HighlightLanguage, Record<string, Rule[]>> = { python: PYTHON, go: GO };
 
-// Monaco's vs-dark rules: the longest dot-separated prefix of a token name picks its colour.
+// Matches interviewos-dark Monaco theme rules: longest dot-separated prefix picks the colour.
 const THEME: Record<string, string> = {
-  "": "#d4d4d4", invalid: "#f44747", comment: "#608b4e", number: "#b5cea8", "number.hex": "#5bb498", annotation: "#cc6666",
-  delimiter: "#dcdcdc", tag: "#569cd6", string: "#ce9178", keyword: "#569cd6", "keyword.flow": "#c586c0",
+  "": "#e2ece6", invalid: "#fb7185", comment: "#647f76", number: "#c9f27b", "number.hex": "#86efac", annotation: "#f59e0b",
+  delimiter: "#9fb5ac", tag: "#86efac", string: "#f2b880", keyword: "#7dd3fc", "keyword.flow": "#93c5fd",
 };
 function themeColor(token: string): string {
   for (let parts = token.split("."); parts.length; parts.pop()) {

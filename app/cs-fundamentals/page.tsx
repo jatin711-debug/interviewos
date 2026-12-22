@@ -37,49 +37,56 @@ export default function CSFundamentalsPage() {
   );
 
   return (
-    <div className="px-4 py-6 sm:px-7 lg:px-10 lg:py-9 max-w-[1500px] mx-auto space-y-8 animate-fadeIn">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#29363c]">
-        <div>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-            <span className="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-xs">
-              PILLAR 5 &amp; 6
-            </span>
-            <h1 className="text-2xl font-bold text-white tracking-tight">
-              CS Fundamentals &amp; Language Internals
-            </h1>
-          </div>
-          <p className="text-sm leading-6 text-[#93a5a8] mt-2">
-            Python foundations &amp; internals, DSA pattern recognition, Go GMP scheduler, Rust zero-cost ownership, OS paging/mmap, and CUDA AI inference architecture with SM-2 Spaced Repetition flashcards (due reviews first, up to {NEW_CARDS_PER_DAY} new cards a day).
-          </p>
-        </div>
-
-        {/* Tab Switcher */}
-        <div className="flex items-center gap-1.5 p-1 bg-slate-900/90 border border-[#29363c] rounded-xl text-xs font-medium">
-          <button
-            onClick={() => setActiveTab("flashcards")}
-            className={`px-3.5 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "flashcards"
-                ? "bg-emerald-600 text-white shadow"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Brain className="w-3.5 h-3.5" />
-            SM-2 Flashcard Deck
-          </button>
-          <button
-            onClick={() => setActiveTab("deep-dive")}
-            className={`px-3.5 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "deep-dive"
-                ? "bg-emerald-600 text-white shadow"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            Curriculum Deep Dive
-          </button>
-        </div>
+    <div className="px-4 py-6 sm:px-7 lg:px-10 lg:py-9 max-w-[1600px] mx-auto space-y-7 animate-fadeIn">
+      <div className="flex items-center gap-2 text-xs text-[#758890]">
+        <span>YOUR LEARNING</span>
+        <span className="text-[#52636b]">/</span>
+        <span className="font-medium text-[#b2c0bf]">CS fundamentals &amp; flashcards</span>
       </div>
+
+      {/* Top Header */}
+      <header className="relative overflow-hidden rounded-[22px] border border-[#35483b] bg-[#1a2921] p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#a5d47b]/10 blur-3xl" />
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#b6dca0]">
+              <Brain className="h-4 w-4" /> Active Recall &amp; Systems Depth
+            </p>
+            <h1 className="text-3xl font-semibold tracking-[-0.04em] text-[#f3f8f2] sm:text-4xl">
+              CS Fundamentals &amp; Internals<span className="text-[#c9f27b]">.</span>
+            </h1>
+            <p className="mt-3 text-sm leading-6 text-[#b4c6b7]">
+              Python internals, DSA pattern triggers, Go GMP scheduler, Rust ownership, OS paging/mmap, and AI inference architecture with SM-2 spaced repetition (up to {NEW_CARDS_PER_DAY} new cards/day).
+            </p>
+          </div>
+
+          {/* Tab Switcher */}
+          <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#3a4f44] bg-[#111c19] p-1 text-xs font-semibold">
+            <button
+              onClick={() => setActiveTab("flashcards")}
+              className={`flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 transition ${
+                activeTab === "flashcards"
+                  ? "bg-[#c9f27b] text-[#172418]"
+                  : "text-[#9cb0a7] hover:text-white"
+              }`}
+            >
+              <Brain className="h-3.5 w-3.5 shrink-0" />
+              SM-2 Flashcard Deck
+            </button>
+            <button
+              onClick={() => setActiveTab("deep-dive")}
+              className={`flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 transition ${
+                activeTab === "deep-dive"
+                  ? "bg-[#c9f27b] text-[#172418]"
+                  : "text-[#9cb0a7] hover:text-white"
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5 shrink-0" />
+              Curriculum Deep Dive
+            </button>
+          </div>
+        </div>
+      </header>
 
       {/* VIEW 1: SM-2 Spaced Repetition Deck */}
       {activeTab === "flashcards" && (

@@ -2,14 +2,21 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronDown, Circle, Lightbulb, ListChecks, Search, Sparkles } from "lucide-react";
 import { DS_COURSE, DS_LESSONS } from "@/data/ds-course";
 import { PythonLessonExample } from "@/components/PythonLessonExample";
 import { PythonChallenge } from "@/components/PythonChallenge";
-import { Visualizer } from "@/components/ds-viz/Visualizer";
-import { DS_GUIDES, DS_SOLUTIONS } from "@/data/ds-course/guides";
 import { rich } from "@/components/RichText";
-import { DS_TRACES } from "@/lib/ds-viz/traces";
+import type { DsGuide, DsSolutionGuide } from "@/data/ds-course/types";
+import type { Visual } from "@/lib/ds-viz/types";
+import { apiFetch } from "@/lib/local-api";
+import type { UserState } from "@/lib/storage";
+
+const Visualizer = dynamic(() => import("@/components/ds-viz/Visualizer").then((m) => m.Visualizer), {
+  ssr: false,
+  loading: () => <div className="rounded-2xl border border-[#293c35] bg-[#141e23] p-6 text-sm text-[#81958b]">Loading interactive visualizer…</div>,
+});
 
 const KEY = "interviewos:ds-course:v1";
 type Progress = { completed: string[]; current: string; passed: Record<string, { code: string; passedAt: string }> };
@@ -24,24 +31,62 @@ export default function DataStructuresCourse() {
   const [loaded, setLoaded] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const [query, setQuery] = useState("");
-  // Below xl the curriculum sits above the lesson, so it starts collapsed on phones and tablets.
   const [listOpen, setListOpen] = useState(false);
+  const [guide, setGuide] = useState<DsGuide | undefined>(undefined);
+  const [solutionInfo, setSolutionInfo] = useState<DsSolutionGuide | undefined>(undefined);
+  const [visuals, setVisuals] = useState<Visual[] | undefined>(undefined);
   const lessonRef = useRef<HTMLElement>(null);
+
   useEffect(() => {
-    try {
-      const raw = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (raw && typeof raw === "object") {
-        const ids = new Set(DS_LESSONS.map(item => item.id));
-        setProgress({ completed: Array.isArray(raw.completed) ? [...new Set<string>(raw.completed.filter((id: unknown): id is string => typeof id === "string" && ids.has(id)))] : [], current: ids.has(raw.current) ? raw.current : empty.current, passed: raw.passed && typeof raw.passed === "object" && !Array.isArray(raw.passed) ? raw.passed : {} });
-      }
-    } catch { setStorageError(true); }
+    const ids = new Set(DS_LESSONS.map((item) => item.id));
     const requested = new URLSearchParams(location.search).get("lesson");
-    if (requested && DS_LESSONS.some(item => item.id === requested)) setProgress(previous => ({ ...previous, current: requested }));
-    setLoaded(true);
+    void (async () => {
+      let merged: Progress = { ...empty };
+      try {
+        const res = await apiFetch("/api/state");
+        if (res.ok) {
+          const state = (await res.json()) as UserState;
+          if (state.dsCourse) {
+            merged = {
+              completed: [...new Set((state.dsCourse.completed ?? []).filter((id) => ids.has(id)))],
+              current: state.dsCourse.current && ids.has(state.dsCourse.current) ? state.dsCourse.current : empty.current,
+              passed: state.dsCourse.passed ?? {},
+            };
+          }
+        }
+      } catch { /* fallback to legacy key */ }
+
+      // One-time merge from legacy standalone key if present
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (raw && typeof raw === "object") {
+          const legacyCompleted = Array.isArray(raw.completed) ? raw.completed.filter((id: unknown): id is string => typeof id === "string" && ids.has(id)) : [];
+          const legacyPassed = raw.passed && typeof raw.passed === "object" && !Array.isArray(raw.passed) ? raw.passed : {};
+          merged = {
+            completed: [...new Set([...merged.completed, ...legacyCompleted])],
+            current: merged.current !== empty.current ? merged.current : ids.has(raw.current) ? raw.current : empty.current,
+            passed: { ...legacyPassed, ...merged.passed },
+          };
+          if (legacyCompleted.length || Object.keys(legacyPassed).length) {
+            void apiFetch("/api/state", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dsCourse: merged }) });
+          }
+        }
+      } catch { setStorageError(true); }
+
+      if (requested && ids.has(requested)) merged.current = requested;
+      setProgress(merged);
+      setLoaded(true);
+    })();
   }, []);
+
   function save(next: Progress) {
     setProgress(next);
     try { localStorage.setItem(KEY, JSON.stringify(next)); setStorageError(false); } catch { setStorageError(true); }
+    void apiFetch("/api/state", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dsCourse: next }),
+    }).catch(() => {});
   }
   function select(id: string) {
     save({ ...progress, current: id });
@@ -53,8 +98,22 @@ export default function DataStructuresCourse() {
   const module = DS_COURSE.find(group => group.lessons.some(item => item.id === selected.id))!;
   const index = DS_LESSONS.findIndex(item => item.id === selected.id);
   const done = progress.completed.includes(selected.id);
-  const guide = DS_GUIDES[selected.id];
-  const visuals = useMemo(() => DS_TRACES[selected.id]?.(), [selected.id]);
+
+  // Lazy-load guides, simple solutions, and visualization traces out of the initial page chunk.
+  useEffect(() => {
+    let live = true;
+    void Promise.all([
+      import("@/data/ds-course/guides"),
+      import("@/lib/ds-viz/traces"),
+    ]).then(([guidesMod, tracesMod]) => {
+      if (!live) return;
+      setGuide(guidesMod.DS_GUIDES[selected.id]);
+      setSolutionInfo(guidesMod.DS_SOLUTIONS[selected.id]);
+      setVisuals(tracesMod.DS_TRACES[selected.id]?.());
+    });
+    return () => { live = false; };
+  }, [selected.id]);
+
   const filtered = useMemo(() => DS_COURSE.map(group => ({ ...group, lessons: group.lessons.filter(item => `${item.title} ${item.summary} ${group.title}`.toLowerCase().includes(query.trim().toLowerCase())) })).filter(group => group.lessons.length), [query]);
   function toggle() { save({ ...progress, completed: done ? progress.completed.filter(id => id !== selected.id) : [...progress.completed, selected.id] }); }
   function passed(code: string) { save({ ...progress, completed: done ? progress.completed : [...progress.completed, selected.id], passed: { ...progress.passed, [selected.id]: { code, passedAt: new Date().toISOString() } } }); }
@@ -95,7 +154,7 @@ export default function DataStructuresCourse() {
           <div className="grid gap-4 lg:grid-cols-2"><section className="rounded-xl border border-[#293c35] p-5"><h4 className="text-sm font-semibold text-[#d7eec7]">Python best practices in this version</h4><ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[#aabeb4]">{selected.bestPractices.map((item, i) => <li key={i}>{item}</li>)}</ul></section><section className="rounded-xl border border-[#293c35] p-5"><h4 className="text-sm font-semibold text-[#d7eec7]">In real projects</h4><p className="mt-3 text-sm leading-6 text-[#aabeb4]">{selected.inPractice}</p></section></div>
         </div>
       </details>
-      {loaded && <PythonChallenge key={`challenge-${selected.id}`} lessonId={selected.id} challenge={selected.challenge} solutionNotes={DS_SOLUTIONS[selected.id]?.notes} simpleSolution={DS_SOLUTIONS[selected.id]?.code} draftKey={`interviewos:ds-course:draft:v1:${selected.id}`} passedCode={progress.passed[selected.id]?.code} passedAt={progress.passed[selected.id]?.passedAt} onPassed={passed}/>}
+      {loaded && <PythonChallenge key={`challenge-${selected.id}`} lessonId={selected.id} challenge={selected.challenge} solutionNotes={solutionInfo?.notes} simpleSolution={solutionInfo?.code} draftKey={`interviewos:ds-course:draft:v1:${selected.id}`} passedCode={progress.passed[selected.id]?.code} passedAt={progress.passed[selected.id]?.passedAt} onPassed={passed}/>}
       {selected.practice.length > 0 && <div className={`${panel} p-5`}><p className="flex items-center gap-2 text-sm font-semibold text-[#d7eec7]"><BookOpen className="h-4 w-4"/>Continue with problems</p><div className="mt-3 flex flex-wrap gap-2">{selected.practice.map(topic => <Link key={topic} href={`/dsa?topic=${encodeURIComponent(topic)}`} className="rounded-lg border border-[#405749] px-3 py-2 text-xs text-[#c9e9a8] hover:bg-[#283c2b]">{topic} →</Link>)}</div></div>}
       <div className={`${panel} flex flex-wrap items-center justify-between gap-3 p-4`}><button disabled={index === 0} onClick={() => select(DS_LESSONS[index-1].id)} className="flex items-center gap-1 px-3 py-2 text-sm text-[#aabdb1] disabled:opacity-35"><ArrowLeft className="h-4 w-4"/>Previous</button><button disabled={!loaded} onClick={toggle} className="rounded-lg bg-[#c9f27b] px-4 py-2 text-sm font-semibold text-[#172418] disabled:opacity-40">{done ? "Completed · undo" : "Mark complete"}</button><button disabled={index === DS_LESSONS.length - 1} onClick={() => select(DS_LESSONS[index+1].id)} className="flex items-center gap-1 px-3 py-2 text-sm text-[#aabdb1] disabled:opacity-35">Next<ArrowRight className="h-4 w-4"/></button></div><p className="text-xs leading-5 text-[#81958b]">Progress and drafts are saved in this browser. Challenges run in browser Python. <a href={selected.source} target="_blank" rel="noreferrer" className="text-[#c9e9a8] underline">Read more ↗</a></p></section>
     </div>

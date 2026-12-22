@@ -29,8 +29,26 @@ export const TOPIC_PYTHON_LESSONS: Partial<Record<DSACategory, string[]>> = {
   "Advanced DP": ["caching", "recursion", "values"],
 };
 
+export const PYTHON_LESSON_TITLES: Record<string, string> = {
+  values: "Values, types & expressions",
+  comprehensions: "Comprehensions & unpacking",
+  strings: "Strings, bytes & text",
+  lists: "Lists, tuples & slicing",
+  "maps-sets": "Dictionaries, sets & hashing",
+  "collections-toolkit": "Counter, defaultdict & deque",
+  sorting: "Sorting, keys & binary search",
+  heapq: "Heaps & priority queues",
+  "big-o": "Time & space complexity",
+  recursion: "Recursion & the call stack",
+  patterns: "Invariants, edge cases & interview habits",
+  "classes-dataclasses": "Classes & dataclasses",
+  "mutability-copy": "References, mutability & copying",
+  caching: "Memoization & caching",
+};
+
 export function topicsForLesson(lessonId: string): DSACategory[] {
   return (Object.entries(TOPIC_PYTHON_LESSONS) as [DSACategory, string[]][])
     .filter(([, lessons]) => lessons.includes(lessonId))
     .map(([topic]) => topic);
 }
+
