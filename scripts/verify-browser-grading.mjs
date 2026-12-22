@@ -43,7 +43,8 @@ async function dsCourseChallenges() {
   const directory = path.join(ROOT, "data", "ds-course");
   for (const file of (await readdir(directory)).filter(name => name.endsWith(".ts") && !["types.ts", "index.ts"].includes(name)).sort()) {
     let source = await readFile(path.join(directory, file), "utf8");
-    if (/^import (?!type)/m.test(source)) continue;
+    // Only real module imports count: lessons contain Python lines such as "import random".
+    if (/^import (?!type\b)[^;\n]*\bfrom\s+["'][^"']+["'];/m.test(source)) throw new Error(`${file} has a value import, so its challenges can't be loaded`);
     source = source.replace(/^import type[^;]*;/gm, "");
     const names = [...source.matchAll(/^export const (\w+)/gm)].map(match => match[1]);
     if (!names.length) continue;

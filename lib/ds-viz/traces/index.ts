@@ -8,6 +8,7 @@ import { TREES_TRACES } from "./trees";
 import { FOUNDATIONS_TRACES } from "./foundations";
 import { LINEAR_TRACES } from "./linear";
 import { HASHING_TRACES } from "./hashing";
+import { ADVANCED_TRACES } from "./advanced";
 
 /** Lesson id -> builder for its step-by-step visuals. */
 export const DS_TRACES: TraceRegistry = {
@@ -20,4 +21,5 @@ export const DS_TRACES: TraceRegistry = {
   ...FOUNDATIONS_TRACES,
   ...LINEAR_TRACES,
   ...HASHING_TRACES,
+  ...ADVANCED_TRACES,
 };

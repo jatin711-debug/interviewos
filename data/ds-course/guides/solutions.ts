@@ -573,4 +573,66 @@ def min_rooms(intervals):
     "Scan the text keeping `j` = the number of matched characters. On a mismatch, fall back with `j = prefix[j - 1]`. When `j` reaches the pattern length, record `i - j + 1`.",
     "After a match, set `j = prefix[j - 1]` instead of 0, so overlapping matches (like 'AA' in 'AAAA') are found too. That's O(n + m).",
   ] },
+  "skip-list": { notes: [
+    "One helper does the searching. `_before(key)` starts at the head on the top level, moves right while the next key is smaller, and writes down where it stopped on each level before dropping down.",
+    "`add` looks at the node after `path[0]`. If it already holds the key, return `False` before calling `pick_height`. Otherwise create the node and link it in after `path[level]` on each of its levels.",
+    "If the new tower is taller than the head, append `None` to the head's links and the head itself to `path`. On those new levels the head is the node before the new one.",
+    "`remove` makes the node before point past the removed node, on every level the node is on. `enumerate(node.forward)` visits exactly those levels.",
+    "`floor` uses the same search: if the next node on level 0 is the key itself, return it. Otherwise the answer is the node we stopped at, unless that is the head, which means every key is bigger.",
+  ] },
+  "bloom-filter": { notes: [
+    "`positions` turns an item into a list of positions. Putting a different `i` in front of the item gives a different digest each time, and `% size` brings the huge number into range.",
+    "`add` adds 1 to the counter at each position. A counter remembers how many times its position was used, which a single bit can't do.",
+    "An item can only be present if all of its counters are above 0. One zero is proof that it isn't there.",
+    "`remove` checks membership first and raises `KeyError` before changing anything. Then it subtracts 1 at each position. Positions shared with other items stay above 0, so those items are still found.",
+    "One weakness remains: removing an item that is a false positive would lower counters that belong to other items. Only remove what you know you added.",
+  ], code: py`
+import hashlib
+
+
+class CountingBloomFilter:
+    def __init__(self, size, hashes):
+        if size < 1 or hashes < 1:
+            raise ValueError("size and hashes must be at least 1")
+        self.size = size
+        self.hashes = hashes
+        self.counters = [0] * size
+
+    def positions(self, item):
+        result = []
+        for i in range(self.hashes):                       # one digest per position
+            digest = hashlib.sha256(f"{i}:{item}".encode()).hexdigest()
+            result.append(int(digest, 16) % self.size)
+        return result
+
+    def add(self, item):
+        for position in self.positions(item):
+            self.counters[position] += 1
+
+    def remove(self, item):
+        if item not in self:                               # check first, change nothing yet
+            raise KeyError(item)
+        for position in self.positions(item):
+            self.counters[position] -= 1
+
+    def __contains__(self, item):
+        for position in self.positions(item):
+            if self.counters[position] == 0:
+                return False                               # certain: never added, or removed
+        return True
+` },
+  "sorted-list": { notes: [
+    "Two parts share the work. The dict `_values` answers `get` and `len`, and the sorted chunks hold the keys in order. `_maxes` keeps the last key of each chunk, so `bisect_left` can find the right chunk.",
+    "`put` only touches the chunks when the key is new. `insort` places the key in its chunk, and a chunk that is longer than `limit` is cut in half. Afterwards `_maxes[i]` is refreshed.",
+    "`delete` starts with `del self._values[key]`, which raises `KeyError` for a missing key before any chunk has changed. A chunk that becomes empty is dropped together with its maximum.",
+    "`key_at` walks over the chunks and subtracts their lengths until the index falls inside one. With at most 1,000 keys per chunk, 40,000 keys mean well under 100 chunks to skip.",
+    "`items` finds the first chunk that can contain `low`, takes the matching slice of each chunk with two bisects, and stops as soon as a chunk ends above `high`.",
+  ] },
+  "choosing-structures": { notes: [
+    "The dict `_readings` (time -> value) is the source of truth. It answers `at` and `len`, and a correction simply overwrites the old value.",
+    "Two heaps provide the extremes. `heapq` only has a min-heap, so `_high` stores negated values: the smallest negated value belongs to the largest reading.",
+    "A correction doesn't search the heaps. It pushes a new entry and leaves the old one behind as a **stale** entry. This is lazy deletion.",
+    "`lowest` and `highest` check the top entry against the dict. If the dict has a different value for that time, the entry is stale, so pop it and look again. Each entry is pushed once and popped at most once, so this is O(log n) amortized.",
+    "`latest` only needs the largest time so far, because readings are never deleted. The value itself still comes from the dict, so corrections are included.",
+  ] },
 };

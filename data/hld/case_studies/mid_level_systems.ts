@@ -1,4 +1,4 @@
-import { HLDCaseStudy } from "../types";
+import type { HLDCaseStudy } from "../types";
 
 export const PASTEBIN_CASE_STUDY: HLDCaseStudy = {
   id: "pastebin",

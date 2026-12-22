@@ -69,8 +69,8 @@ export function CommandPalette({
       { id: "nav-playground", label: "Code playground", subtitle: "Run Python, JavaScript, Go and Rust", group: "Workspace", href: "/python-playground" },
       { id: "nav-lld", label: "Low-level design", subtitle: "SOLID, design patterns, OOP systems & concurrency", group: "Workspace", href: "/lld" },
       { id: "nav-hld", label: "System design", subtitle: "Distributed architecture concepts & guided case studies", group: "Workspace", href: "/hld" },
-      { id: "nav-db", label: "Databases", subtitle: "MVCC, B-Trees, LSM, Raft & graded SQL challenges", group: "Workspace", href: "/databases" },
-      { id: "nav-cs", label: "CS fundamentals", subtitle: "Flashcards for Python, DSA, Go, Rust, OS", group: "Workspace", href: "/cs-fundamentals" },
+      { id: "nav-db", label: "Databases", subtitle: "Transactions, indexes, replication, caching & graded SQL", group: "Workspace", href: "/databases" },
+      { id: "nav-cs", label: "CS fundamentals", subtitle: "Guides to OS, networking, runtimes, cloud & AI, plus flashcards", group: "Workspace", href: "/cs-fundamentals" },
       { id: "nav-grill", label: "Interview prep", subtitle: "Behavioral questions, follow-ups and STAR stories", group: "Workspace", href: "/grill-me" },
       ...ALL_TOPICS.map<CommandItem>((topic) => ({
         id: `topic-${topic}`,

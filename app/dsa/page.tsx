@@ -197,7 +197,6 @@ export default function DSADojoPage() {
   const selectedProgress = selectedSummary ? problemProgress(selectedSummary, progress) : undefined;
   const position = selectedSummary ? filtered.findIndex((p) => p.id === selectedSummary.id) : -1;
   const reviewing = review && selectedSummary?.id === review.problemId ? review : null;
-  const percent = Math.round((solvedCount / DSA_PROBLEM_SUMMARIES.length) * 100);
 
   const workspaceRef = useRef<HTMLDivElement>(null);
   function chooseProblem(problem: DSAProblemSummary, fromLibrary = false) {

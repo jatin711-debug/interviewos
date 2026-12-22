@@ -5,6 +5,7 @@
 // Messages out: { type: "ready" } once Pyodide has loaded, then for each run
 //               { type: "output", text }  (stdout and stderr, in order)
 //               { type: "done" } or { type: "run-error", error }
+//               { type: "crashed", error } if Pyodide itself broke; the page must then start a new worker
 // Graded scripts print progress markers ("@@IVOS_..."); those are flushed at once so the page
 // can enforce a per-check time limit by terminating the worker.
 import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.4/full/pyodide.mjs";
@@ -25,10 +26,24 @@ const quiet = { messageCallback() {} };
 
 let pyodide;
 let busy = false;
+let flushOutput = () => {};
+
+// After a fatal error Pyodide can't run anything else, and the pending run may never settle.
+function reportCrash(error) {
+  flushOutput();
+  const stack = /call stack|recursion/i.test(String(error?.message || error));
+  self.postMessage({
+    type: "crashed",
+    error: stack
+      ? "Browser Python ran out of stack space, so it was restarted. This usually comes from very deep recursion, or from freeing a very long chain of linked objects at once. Try a smaller input."
+      : "Browser Python crashed while running this code, so it was restarted.",
+  });
+}
 
 async function initialize() {
   try {
     pyodide = await loadPyodide();
+    if (pyodide._api) pyodide._api.on_fatal = reportCrash;
     self.postMessage({ type: "ready" });
   } catch (error) {
     self.postMessage({ type: "init-error", error: String(error?.message || error) });
@@ -48,6 +63,7 @@ self.onmessage = async ({ data }) => {
     if (pending) self.postMessage({ type: "output", text: pending });
     pending = "";
   };
+  flushOutput = flush;
   const writer = {
     write(buffer) {
       const text = decoder.decode(buffer, { stream: true });
@@ -90,6 +106,7 @@ self.onmessage = async ({ data }) => {
     flush();
     self.postMessage({ type: "done" });
   } catch (error) {
+    if (error?.pyodide_fatal_error) { reportCrash(error); return; }
     pending += decoder.decode();
     flush();
     self.postMessage({ type: "run-error", error: String(error?.message || error) });

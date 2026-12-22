@@ -1,5 +1,5 @@
 export * from "./hld/types";
-import { HLDConcept, HLDCaseStudy, HLDLevel } from "./hld/types";
+import type { HLDConcept, HLDCaseStudy, HLDLevel } from "./hld/types";
 import {
   TINYURL_CASE_STUDY,
   TWITTER_CASE_STUDY,

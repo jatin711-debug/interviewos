@@ -1,4 +1,4 @@
-import { HLDConcept } from "../types";
+import type { HLDConcept } from "../types";
 
 export const DESIGN_INTERVIEW_APPROACH: HLDConcept = {
   id: "design-interview-approach",

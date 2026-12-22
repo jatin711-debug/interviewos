@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { CodeView } from "@/components/CodeView";
-import { ArrowDownRight, ArrowRight, Boxes, Check, ChevronDown, Code2, Copy, GitBranch, Layers3, Lightbulb, Play, ShieldCheck, Square, Zap } from "lucide-react";
+import { useState } from "react";
+import { CodePanel } from "@/components/CodePanel";
+import { ArrowDownRight, ArrowRight, Boxes, ChevronDown, GitBranch, Layers3, Lightbulb, ShieldCheck, Zap } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { CLASSIC_OOP_PROBLEMS, CONCURRENCY_PROBLEMS, DESIGN_PATTERNS, SOLID_PRINCIPLES, type DesignPattern, type LLDPrinciple, type LLDProblem } from "@/data/lld";
 import { MermaidViewer } from "@/components/MermaidViewer";
-import { isRemote, REMOTE_SERVICES, runCode, type CodeRun } from "@/lib/run-code";
 
 
 type Section = "patterns" | "classic" | "concurrency" | "solid";
@@ -17,56 +16,6 @@ const sections: { id: Section; name: string; description: string; icon: typeof B
   { id: "concurrency", name: "Concurrency", description: "Design for scale", icon: Zap, count: CONCURRENCY_PROBLEMS.length },
   { id: "solid", name: "SOLID principles", description: "Design foundations", icon: ShieldCheck, count: SOLID_PRINCIPLES.length },
 ];
-
-const LANGUAGE_LABEL: Record<CodeLanguage, string> = { python: "Python", go: "Go" };
-/** Browser Python has no threads, so examples that start them can only be read here. */
-const STARTS_THREADS = /threading\.Thread\(|ThreadPoolExecutor|multiprocessing/;
-
-function CodePanel({ title, code, language = "python", onLanguage, hasGo = false, runnable = false }: { title: string; code: string; language?: CodeLanguage; onLanguage?: (value: CodeLanguage) => void; hasGo?: boolean; runnable?: boolean }) {
-  const [copied, setCopied] = useState(false);
-  const [copyFailed, setCopyFailed] = useState(false);
-  const [running, setRunning] = useState(false);
-  const [result, setResult] = useState<CodeRun | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  // A result belongs to the code that produced it.
-  useEffect(() => { setResult(null); setRunning(false); return () => { abortRef.current?.abort(); abortRef.current = null; }; }, [code]);
-  async function copy() {
-    try { await navigator.clipboard.writeText(code); setCopied(true); setCopyFailed(false); setTimeout(() => setCopied(false), 1800); }
-    catch { setCopyFailed(true); }
-  }
-  async function run() {
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setRunning(true); setResult(null);
-    const finished = await runCode(language, code, { signal: controller.signal });
-    if (abortRef.current !== controller) return;
-    abortRef.current = null;
-    setResult(finished); setRunning(false);
-  }
-  const needsThreads = language === "python" && STARTS_THREADS.test(code);
-  return <section className="min-w-0 overflow-hidden rounded-2xl border border-line bg-sunken">
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
-      <h3 className="flex items-center gap-3 text-sm font-semibold text-ink"><Code2 className="h-4 w-4 text-accent" />{title}</h3>
-      <div className="flex items-center gap-2">
-        {onLanguage && hasGo && <div className="flex rounded-lg bg-panel p-1" role="group" aria-label="Code language">{(["python", "go"] as const).map(item => <button key={item} aria-pressed={language === item} onClick={() => onLanguage(item)} className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${language === item ? "bg-tint-strong text-accent-soft" : "text-subtle hover:text-ink"}`}>{LANGUAGE_LABEL[item]}</button>)}</div>}
-        <button onClick={copy} title="Copy code" aria-label="Copy code" className="flex h-8 w-8 items-center justify-center rounded-lg text-subtle transition hover:bg-raised hover:text-ink">{copied ? <Check className="h-4 w-4 text-accent" /> : <Copy className="h-4 w-4" />}</button>
-        {runnable && !needsThreads && (running
-          ? <button key="stop" onClick={() => abortRef.current?.abort()} className="inline-flex items-center gap-1.5 rounded-lg bg-danger-solid px-3 py-2 text-xs font-semibold text-ink"><Square className="h-3.5 w-3.5 fill-current" /> Stop</button>
-          : <button key="run" onClick={run} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-accent-ink hover:bg-accent-hover"><Play className="h-3.5 w-3.5 fill-current" /> Run</button>)}
-      </div>
-    </div>
-    {copyFailed && <p role="alert" className="px-5 pt-3 text-xs text-warn">Couldn’t copy automatically. Select the code to copy it.</p>}
-    <div style={{ height: Math.min(620, Math.max(200, code.split("\n").length * 21 + 40)) }}><CodeView code={code} language={language} label={`${title} (${LANGUAGE_LABEL[language]})`} /></div>
-    {(running || result) && <div aria-live="polite" className="max-h-72 space-y-2 overflow-auto border-t border-line bg-panel px-5 py-4 font-mono text-[13px] leading-6">
-      <p className="font-sans text-xs font-semibold text-subtle">Output</p>
-      {running && <p className="font-sans text-sm text-faint">{isRemote(language) ? "Compiling and running…" : "Running… (Python downloads on the first run)"}</p>}
-      {result?.output && <pre className="whitespace-pre-wrap break-words text-ink">{result.output}</pre>}
-      {result?.error && <pre className="whitespace-pre-wrap break-words text-danger">{result.error}</pre>}
-      {result && !result.output && !result.error && <p className="font-sans text-sm text-faint">The program finished without printing anything.</p>}
-    </div>}
-    {runnable && <p className="border-t border-line px-5 py-3 text-xs text-faint">{needsThreads ? "This example starts threads, which browser Python can't do. Copy it to run it on your computer, or run the Go version." : isRemote(language) ? `Run sends this example to the official ${REMOTE_SERVICES[language].name}.` : "Runs in your browser."}</p>}
-  </section>;
-}
 
 function List({ items }: { items: string[] }) {
   return <ul className="space-y-3">{items.map((item, index) => <li key={index} className="flex gap-3 text-[13px] leading-6 text-body"><span className="mt-[10px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" /><span>{item}</span></li>)}</ul>;

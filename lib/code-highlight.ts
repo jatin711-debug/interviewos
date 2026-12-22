@@ -1,8 +1,9 @@
-// A small static highlighter that reproduces Monaco's "vs-dark" colours for Python and Go.
+// A small static highlighter that reproduces Monaco's "vs-dark" colours for Python and Go,
+// plus simpler grammars for Rust and SQL.
 // It ports Monaco's own Monarch grammars (monaco-editor/esm/vs/basic-languages/{python,go}) and its
 // default bracket-pair colouring, so read-only code can look like the editor without loading it.
 
-export type HighlightLanguage = "python" | "go";
+export type HighlightLanguage = "python" | "go" | "rust" | "sql" | "text";
 export type HighlightToken = { text: string; color: string };
 
 type TokenFn = (match: string) => string;
@@ -81,7 +82,32 @@ const GO: Record<string, Rule[]> = {
   rawstring: [rule(/[^\`]/, "string"), rule(/`/, "string", "@pop")],
 };
 
-const GRAMMARS: Record<HighlightLanguage, Record<string, Rule[]>> = { python: PYTHON, go: GO };
+// Rust and SQL are small grammars of our own (not ports): enough for short read-only examples.
+const RUST_KEYWORDS = new Set("as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while bool char f32 f64 i8 i16 i32 i64 i128 isize str u8 u16 u32 u64 u128 usize String Vec Option Some None Result Ok Err Box".split(" "));
+const RUST: Record<string, Rule[]> = {
+  root: [
+    rule(/\/\/.*$/, "comment"), rule(/\/\*/, "comment", "comment"),
+    rule(/#!?\[[^\]]*\]/, "annotation"),
+    rule(/[a-zA-Z_]\w*!(?=[(\[{])/, "keyword"),
+    rule(/[a-zA-Z_]\w*/, word => RUST_KEYWORDS.has(word) ? "keyword" : "identifier"),
+    rule(/'(?:[^\\']|\\.[^']*)'/, "string"), rule(/'[a-z_]\w*/, "annotation"),
+    rule(/\d[\d_]*(?:\.\d[\d_]*)?(?:[iuf](?:8|16|32|64|128|size))?/, "number"),
+    rule(/"/, "string", "string"),
+    rule(/[{}()\[\]]/, "delimiter.bracket"), rule(/[;,.:]/, "delimiter"),
+  ],
+  comment: GO.comment,
+  string: [rule(/[^\\"]+/, "string"), rule(/\\./, "string"), rule(/"/, "string", "@pop")],
+};
+const SQL_KEYWORDS = new Set("ADD ALL ALTER ANALYZE AND AS ASC AUTOINCREMENT BEGIN BETWEEN BIGINT BLOB BOOLEAN BY CASCADE CASE CHECK COLUMN COMMIT CONFLICT CONSTRAINT CREATE CROSS DEFAULT DELETE DESC DISTINCT DO DROP ELSE END EXISTS EXPLAIN FOR FOREIGN FROM FULL GROUP HAVING IF IN INDEX INNER INSERT INT INTEGER INTO IS JOIN KEY LEFT LIKE LIMIT LOCKED NOT NOTHING NULL NUMERIC OFFSET ON OR ORDER OUTER OVER PARTITION PLAN PRAGMA PRIMARY QUERY REAL RECURSIVE REFERENCES RETURNING RIGHT ROLLBACK SAVEPOINT SELECT SET SKIP TABLE TEXT THEN TIMESTAMP TRANSACTION UNION UNIQUE UPDATE USING VALUES VARCHAR VIEW WHEN WHERE WITH WITHOUT".split(" "));
+const SQL: Record<string, Rule[]> = {
+  root: [
+    rule(/--.*$/, "comment"), rule(/'(?:[^']|'')*'/, "string"), rule(/"[^"]*"/, "identifier"),
+    rule(/[a-zA-Z_]\w*/, word => SQL_KEYWORDS.has(word.toUpperCase()) ? "keyword" : "identifier"),
+    rule(/\d+(?:\.\d+)?/, "number"), rule(/[()]/, "delimiter.bracket"), rule(/[;,.]/, "delimiter"),
+  ],
+};
+
+const GRAMMARS: Record<HighlightLanguage, Record<string, Rule[]>> = { python: PYTHON, go: GO, rust: RUST, sql: SQL, text: { root: [rule(/[^{}()\[\]]+/, "")] } };
 
 // Matches interviewos-dark Monaco theme rules: longest dot-separated prefix picks the colour.
 const THEME: Record<string, string> = {

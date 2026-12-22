@@ -659,12 +659,21 @@ def _():
 @check("handles 100,000 nodes in a single pass without recursion")
 def _():
     n = 100_000
-    head = remove_nth_from_end(build(list(range(n))), 50_000)
-    out = dump(head)
-    eq(len(out), n - 1)
-    eq(out[49_999:50_001], [49_999, 50_001])
-    head = remove_nth_from_end(head, n - 1)
-    eq(dump(head)[:3], [1, 2, 3])
+    nodes = [ListNode(value) for value in range(n)]
+    for node, following in zip(nodes, nodes[1:]):
+        node.next = following
+    try:
+        head = remove_nth_from_end(nodes[0], 50_000)
+        out = dump(head)
+        eq(len(out), n - 1)
+        eq(out[49_999:50_001], [49_999, 50_001])
+        head = remove_nth_from_end(head, n - 1)
+        eq(dump(head)[:3], [1, 2, 3])
+    finally:
+        # Unlink the nodes one by one. Freeing one long chain at once can
+        # overflow the small stack of browser Python.
+        for node in nodes:
+            node.next = None
 `
       },
       practice: ["Linked List", "Two Pointers"],

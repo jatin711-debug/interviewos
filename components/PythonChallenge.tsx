@@ -62,6 +62,11 @@ interface Props {
   simpleSolution?: string;
 }
 
+// Shows `code` marks in prompts and hints. Bold is left alone, because prompts may contain Python's **.
+function withCode(text: string) {
+  return text.split(/`([^`]+)`/g).map((part, i) => i % 2 ? <code key={i} className="rounded bg-sunken px-1 py-0.5 font-mono text-[0.85em] text-ink">{part}</code> : part);
+}
+
 export function PythonChallenge({ lessonId, challenge, passedCode, passedAt, onPassed, language = "python", buildScript, draftKey, hidePrompt = false, labels: labelOverrides, tabularResults = false, solutionNotes, simpleSolution }: Props) {
   const labels = { ...PYTHON_LABELS, ...labelOverrides };
   const storageKey = draftKey ?? pythonDraftKey(lessonId);
@@ -166,10 +171,10 @@ export function PythonChallenge({ lessonId, challenge, passedCode, passedAt, onP
         <p className="flex items-center gap-2 text-sm font-semibold text-ink"><FlaskConical className="h-4 w-4 text-accent" />{labels.title}</p>
         {passed && <span className="inline-flex items-center gap-1.5 rounded-md bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent"><Trophy className="h-3.5 w-3.5" />Passed{passedAt ? ` · ${new Date(passedAt).toLocaleDateString("en-CA", { month: "short", day: "numeric" })}` : ""}</span>}
       </div>
-      {!hidePrompt && <p className="mt-3 text-sm leading-6 text-body">{challenge.prompt}</p>}
+      {!hidePrompt && <p className="mt-3 text-sm leading-6 text-body">{withCode(challenge.prompt)}</p>}
       {!hidePrompt && challenge.hint && <>
         <button onClick={() => setHintOpen(open => !open)} aria-expanded={hintOpen} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-accent-soft hover:text-ink"><Lightbulb className="h-3.5 w-3.5" />{hintOpen ? "Hide hint" : "Show hint"}<ChevronDown className={`h-3.5 w-3.5 transition ${hintOpen ? "rotate-180" : ""}`} /></button>
-        {hintOpen && <p className="mt-2 rounded-lg border border-line-strong bg-tint p-3 text-sm leading-6 text-body">{challenge.hint}</p>}
+        {hintOpen && <p className="mt-2 rounded-lg border border-line-strong bg-tint p-3 text-sm leading-6 text-body">{withCode(challenge.hint)}</p>}
       </>}
     </div>
 

@@ -7,7 +7,7 @@ const panel = "rounded-2xl border border-line bg-panel";
 const heading = "flex items-center gap-2 text-base font-semibold text-ink";
 
 /** The opening of a lesson: an everyday picture, then the idea in plain English. */
-export function GuideIntro({ guide }: { guide: PyGuide }) {
+export function GuideIntro({ guide }: { guide: Pick<PyGuide, "analogy" | "explain"> }) {
   return <>
     <div className="mt-6 flex gap-3 rounded-xl border border-warn-line bg-warn-bg p-4 sm:p-5">
       <Lightbulb className="mt-1 h-5 w-5 shrink-0 text-warn"/>

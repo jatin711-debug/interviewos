@@ -9,6 +9,7 @@ import { TREES_GUIDES } from "./trees";
 import { FOUNDATIONS_GUIDES } from "./foundations";
 import { LINEAR_GUIDES } from "./linear";
 import { HASHING_GUIDES } from "./hashing";
+import { ADVANCED_GUIDES } from "./advanced";
 
 /** Lesson id -> beginner guide. Lessons without one fall back to the original layout. */
 export const DS_GUIDES: Record<string, DsGuide> = {
@@ -21,4 +22,5 @@ export const DS_GUIDES: Record<string, DsGuide> = {
   ...FOUNDATIONS_GUIDES,
   ...LINEAR_GUIDES,
   ...HASHING_GUIDES,
+  ...ADVANCED_GUIDES,
 };

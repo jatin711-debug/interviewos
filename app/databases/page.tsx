@@ -2,14 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { DB_TOPICS, DB_DECISION_MATRIX, DBTopic } from "@/data/databases";
-import { MermaidViewer } from "@/components/MermaidViewer";
+import { DB_TOPICS, DB_DECISION_MATRIX } from "@/data/databases";
+import { TopicView } from "@/components/TopicView";
 import { rich } from "@/components/RichText";
 import {
-  HelpCircle,
   Table,
   HardDrive,
-  GitCompare,
   Code2,
 } from "lucide-react";
 import { PageHeader, Tabs } from "@/components/PageHeader";
@@ -24,7 +22,6 @@ const TABS: Tab[] = ["topics", "matrix", "sql"];
 
 export default function DatabaseInternalsPage() {
   const [activeTab, setActiveTab] = useState<Tab>("topics");
-  const [selectedTopic, setSelectedTopic] = useState<DBTopic>(DB_TOPICS[0]);
 
   // ?tab=sql opens SQL practice directly (SqlPractice reads ?sql=<id> for the problem).
   useEffect(() => {
@@ -38,6 +35,7 @@ export default function DatabaseInternalsPage() {
     if (tab === "topics") url.searchParams.delete("tab");
     else url.searchParams.set("tab", tab);
     if (tab !== "sql") url.searchParams.delete("sql");
+    if (tab !== "topics") url.searchParams.delete("topic");
     window.history.replaceState(null, "", url);
   }
 
@@ -53,46 +51,13 @@ export default function DatabaseInternalsPage() {
         ]} />}
       />
 
-      {/* VIEW 1: Core Storage Topics */}
+      {/* VIEW 1: Topics */}
       {activeTab === "topics" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Topic selector */}
-          <div className="lg:col-span-4 space-y-2">
-            {DB_TOPICS.map((topic) => {
-              const isSelected = selectedTopic.id === topic.id;
-              return (
-                <button
-                  key={topic.id}
-                  onClick={() => setSelectedTopic(topic)}
-                  className={`w-full text-left p-4 rounded-xl border transition cursor-pointer ${
-                    isSelected
-                      ? "bg-tint border-line-accent shadow-md"
-                      : "bg-panel border-line hover:border-line-strong"
-                  }`}
-                >
-                  <div className="text-xs font-medium text-accent-soft">{topic.category}</div>
-                  <div className="text-sm font-semibold text-ink mt-1">{topic.title}</div>
-                  <p className="text-sm leading-6 text-subtle mt-2 line-clamp-2">{topic.summary}</p>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Deep dive content */}
-          <div className="lg:col-span-8 p-6 rounded-2xl bg-panel border border-line space-y-6">
-            <div>
-              <span className="text-xs font-medium text-accent-soft">{selectedTopic.category}</span>
-              <h2 className="text-xl font-bold text-ink mt-1">{selectedTopic.title}</h2>
-              <p className="text-sm text-body mt-2 leading-relaxed">{selectedTopic.summary}</p>
-            </div>
-
-            {/* Deep dive bullet breakdown */}
-            <div className="space-y-2">
-              <div className="text-base font-semibold text-ink ">
-                How it works
-              </div>
+        <TopicView topics={DB_TOPICS} param="topic" label="Topics">{topic => <>
+          <section className="rounded-2xl border border-line bg-panel p-6">
+            <h3 className="mb-3 text-base font-semibold text-ink">The details</h3>
               <ul className="max-w-3xl space-y-3 text-[15px] leading-7 text-body">
-                {selectedTopic.deepDive.map((item, i) => {
+                {topic.deepDive.map((item, i) => {
                   // "1. Read Committed: ..." is a step under the bullet before it; the text before a colon is the term.
                   const [, number, term, rest] = /^(?:(\d+)\. )?(?:([^:.]{2,70}): )?([\s\S]*)$/.exec(item) ?? [];
                   return (
@@ -103,18 +68,13 @@ export default function DatabaseInternalsPage() {
                   );
                 })}
               </ul>
-            </div>
-
-            {/* Trade-Off Table if present */}
-            {selectedTopic.tradeOffTable && selectedTopic.tradeOffTable.length > 0 && (
-              <div className="space-y-2">
-                <div className="text-base font-semibold text-ink  flex items-center gap-1.5">
-                  <GitCompare className="w-3.5 h-3.5" />
-                  Trade-offs
-                </div>
-                <div className="border border-line rounded-xl overflow-hidden">
+          </section>
+          {topic.tradeOffTable && topic.tradeOffTable.length > 0 && (
+            <section className="rounded-2xl border border-line bg-panel p-6">
+              <h3 className="mb-3 text-base font-semibold text-ink">Trade-offs</h3>
+                <div className="border border-line rounded-xl overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-panel border-b border-line text-subtle font-mono">
+                    <thead className="bg-panel border-b border-line text-subtle">
                       <tr>
                         <th className="p-3">Aspect</th>
                         <th className="p-3">Option A</th>
@@ -122,50 +82,21 @@ export default function DatabaseInternalsPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line bg-sunken">
-                      {selectedTopic.tradeOffTable.map((row, idx) => (
+                      {topic.tradeOffTable!.map((row, idx) => (
                         <tr key={idx} className="hover:bg-panel">
                           <td className="p-3 font-semibold text-ink">
-                            {row.dimension}
+                            {rich(row.dimension)}
                           </td>
-                          <td className="p-3 text-body">{row.optionA}</td>
-                          <td className="p-3 text-body">{row.optionB}</td>
+                          <td className="p-3 text-body">{rich(row.optionA)}</td>
+                          <td className="p-3 text-body">{rich(row.optionB)}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-              </div>
-            )}
-
-            {/* Mermaid diagram */}
-            {selectedTopic.mermaidDiagram && (
-              <div className="space-y-2">
-                <div className="text-base font-semibold text-ink ">
-                  Diagram
-                </div>
-                <MermaidViewer chart={selectedTopic.mermaidDiagram} />
-              </div>
-            )}
-
-            {/* Interview Q&A Section */}
-            <div className="space-y-3 pt-3 border-t border-line">
-              <div className="text-base font-semibold text-ink  flex items-center gap-1.5">
-                <HelpCircle className="w-4 h-4 text-accent-soft" />
-                Interview questions
-              </div>
-              {selectedTopic.interviewQuestions.map((iq, idx) => (
-                <div key={idx} className="p-4 rounded-xl bg-panel border border-line space-y-2 text-sm">
-                  <div className="font-semibold text-ink">
-                    {iq.question}
-                  </div>
-                  <div className="text-body leading-relaxed pl-3 border-l-2 border-line-accent">
-                    {iq.answer}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+            </section>
+          )}
+        </>}</TopicView>
       )}
 
       {/* VIEW 3: Graded SQL practice */}
@@ -176,7 +107,7 @@ export default function DatabaseInternalsPage() {
         <div className="space-y-4">
           <div className="p-4 rounded-xl bg-panel border border-line text-sm text-body leading-relaxed">
             <strong className="text-accent-soft">What interviewers look for: </strong>
-            During system design rounds, never say &quot;I prefer SQL&quot; or &quot;NoSQL is faster&quot;. Justify your choice through access patterns, read vs. write ratios, ACID isolation requirements, and scaling topologies.
+            a reason, not a preference. Start from how the data will be read and written, how much of each there is, which updates must succeed or fail together, and how the data will grow. Then name the database.
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -195,12 +126,12 @@ export default function DatabaseInternalsPage() {
 
                 <div className="text-sm leading-6 text-body bg-sunken p-3 rounded-lg border border-line/80 space-y-1">
                   <div className="font-semibold text-ink">Why it fits</div>
-                  <div>{item.rationale}</div>
+                  <div>{rich(item.rationale)}</div>
                 </div>
 
                 <div className="text-sm leading-6 text-body bg-danger-bg p-3 rounded-lg border border-danger-line space-y-1">
                   <div className="font-semibold text-danger">Avoid it when</div>
-                  <div>{item.avoidWhen}</div>
+                  <div>{rich(item.avoidWhen)}</div>
                 </div>
               </div>
             ))}

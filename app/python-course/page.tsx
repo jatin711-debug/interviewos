@@ -109,7 +109,6 @@ export default function PythonCoursePage() {
     loadPythonGuide(module.id, selected.id).then(show, () => show()); // without a guide the short version is shown
     return () => { live = false; };
   }, [module.id, selected.id]);
-  const percentage = Math.round(completed.length / PYTHON_LESSONS.length * 100);
   const challengesPassed = PYTHON_LESSONS.filter(lesson => lesson.challenge && exercises[lesson.id]).length;
   const nextIncomplete = PYTHON_LESSONS.find(item => !completed.includes(item.id));
   const dsaTopics = topicsForLesson(selected.id);

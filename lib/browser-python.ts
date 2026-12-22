@@ -112,7 +112,8 @@ export async function runPython(code: string, { input = "", imports, timeoutMs =
             checkTimer = setTimeout(() => stop(`A check ran longer than ${Math.round(checkTimeoutMs / 1000)} seconds.`, true), checkTimeoutMs);
           }
         }
-      } else if (data?.type === "done") finish({ timedOut: false }, true);
+      } else if (data?.type === "crashed") stop(data.error || "Browser Python crashed while running this code.", false);
+      else if (data?.type === "done") finish({ timedOut: false }, true);
       else if (data?.type === "run-error") finish({ error: data.error || "The program raised an error.", timedOut: false }, true);
     };
     worker.onerror = event => { event.preventDefault(); stop("Browser Python crashed while running this code.", false); };
